@@ -4,6 +4,7 @@ import {
   MOCK_PACKING_PHOTOS,
 } from "./mock-photos";
 import type {
+  LogisticsRider,
   MarketPorter,
   OverflowPoolJob,
   Tenant,
@@ -14,7 +15,8 @@ import type {
 export const INITIAL_TENANTS: Tenant[] = [
   {
     id: "ten-eric",
-    slug: "eric-logistics",
+    slug: "ericlogistics",
+    aliases: ["eric-logistics"],
     name: "Eric Logistics",
     vertical_type: "logistics",
     custom_domain: "ericlogistics.com",
@@ -74,6 +76,7 @@ export const INITIAL_TENANTS: Tenant[] = [
   {
     id: "ten-quickdrop",
     slug: "quickdrop-dispatch",
+    aliases: ["quickdrop"],
     name: "QuickDrop Dispatch",
     vertical_type: "logistics",
     custom_domain: "quickdrop.ng",
@@ -115,11 +118,169 @@ export const INITIAL_TENANTS: Tenant[] = [
     ],
   },
   {
+    id: "ten-kano",
+    slug: "kano-express",
+    name: "Kano Express",
+    vertical_type: "logistics",
+    tagline: "Trade Fair to Abuja & Kano Waybills",
+    logoUrl: createLogoBadgeSvg("KE", "#0F766E", "#34D399"),
+    iconBg: "#0F766E",
+    theme: {
+      primary: "#0F766E",
+      accent: "#10B981",
+      surface: "#ECFDF5",
+      text: "#0F172A",
+      contrastRatio: 9.5,
+    },
+    marketLocation: "Trade Fair BBA Gate 4, Lagos",
+    areaTags: ["Trade Fair", "Abuja", "Kano", "Lagos"],
+    distanceMeters: 340,
+    distanceLabel: "340m from BBA Gate 4",
+    onlineRiders: 11,
+    accept_overflow_orders: true,
+    isVerified: true,
+    zoneRates: [
+      {
+        id: "zr-ke-1",
+        from: "Trade Fair",
+        to: "Festac / Mile 2",
+        baseFeeNgn: 2200,
+        etaMinutes: 30,
+        rushMultiplier: 1.3,
+      },
+      {
+        id: "zr-ke-2",
+        from: "Trade Fair",
+        to: "Jibowu Interstate Park",
+        baseFeeNgn: 3200,
+        etaMinutes: 45,
+        rushMultiplier: 1.35,
+      },
+    ],
+  },
+  {
+    id: "ten-swiftmile",
+    slug: "swiftmile-dispatch",
+    name: "SwiftMile Riders",
+    vertical_type: "logistics",
+    tagline: "Mainland & Island Bike Dispatch",
+    logoUrl: createLogoBadgeSvg("SM", "#4338CA", "#FBBF24"),
+    iconBg: "#4338CA",
+    theme: {
+      primary: "#3730A3",
+      accent: "#F59E0B",
+      surface: "#EEF2FF",
+      text: "#0F172A",
+      contrastRatio: 11.1,
+    },
+    marketLocation: "Ikeja & Balogun Hub",
+    areaTags: ["Ikeja", "Balogun Market", "Lagos"],
+    distanceMeters: 510,
+    distanceLabel: "510m away",
+    onlineRiders: 9,
+    accept_overflow_orders: true,
+    isVerified: true,
+    zoneRates: [
+      {
+        id: "zr-sm-1",
+        from: "Ikeja",
+        to: "Balogun Market",
+        baseFeeNgn: 3000,
+        etaMinutes: 40,
+        rushMultiplier: 1.3,
+      },
+    ],
+  },
+  {
+    id: "ten-buka",
+    slug: "iyabasira-kitchen",
+    name: "Iya Basira Buka",
+    vertical_type: "restaurant",
+    tagline: "Hot Amala, Ewedu & Chilled Drinks",
+    logoUrl: createLogoBadgeSvg("IB", "#B45309", "#FDE047"),
+    iconBg: "#B45309",
+    theme: {
+      primary: "#92400E",
+      accent: "#D97706",
+      surface: "#FFFBEB",
+      text: "#0F172A",
+      contrastRatio: 10.2,
+    },
+    marketLocation: "Balogun Annex, Lagos",
+    areaTags: ["Balogun Market", "Lagos", "Food & Drinks"],
+    distanceMeters: 260,
+    distanceLabel: "260m away",
+    loyaltyCoins: 95,
+    isVerified: true,
+    statusBadge: "95 pts",
+    menuCategories: [
+      {
+        id: "ib-main",
+        name: "Swallow & Rice",
+        items: [
+          {
+            id: "ib-1",
+            name: "Amala & Ewedu + Beef",
+            description: "Hot gbegiri, ewedu & assorted meat.",
+            priceNgn: 3500,
+            imageUrl: createProductThumbSvg("Amala Plate", "#92400E", "#F59E0B"),
+          },
+          {
+            id: "ib-2",
+            name: "Smoky Party Jollof Pack",
+            description: "Served with plantain & grilled chicken.",
+            priceNgn: 4000,
+            imageUrl: createProductThumbSvg("Jollof Pack", "#B45309", "#EF4444"),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "ten-palm",
+    slug: "palmwine-grill",
+    name: "Palm & Grill Spot",
+    vertical_type: "restaurant",
+    tagline: "Fresh Palm Juice & Pepper Chicken",
+    logoUrl: createLogoBadgeSvg("PG", "#15803D", "#FF5A1F"),
+    iconBg: "#15803D",
+    theme: {
+      primary: "#166534",
+      accent: "#FF5A1F",
+      surface: "#F0FDF4",
+      text: "#0F172A",
+      contrastRatio: 9.9,
+    },
+    marketLocation: "Trade Fair Food Court",
+    areaTags: ["Trade Fair", "Lagos", "Food & Drinks"],
+    distanceMeters: 190,
+    distanceLabel: "190m away",
+    loyaltyCoins: 240,
+    isVerified: true,
+    statusBadge: "240 pts",
+    menuCategories: [
+      {
+        id: "pg-1",
+        name: "Drinks & Grill",
+        items: [
+          {
+            id: "pg-a",
+            name: "Chilled Fresh Palm Drink (500ml)",
+            description: "Cold bottled natural palm juice.",
+            priceNgn: 1800,
+            imageUrl: createProductThumbSvg("Palm Drink", "#166534", "#FF5A1F"),
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "ten-mamachika",
-    slug: "mama-chika-wholesale",
+    slug: "mamachika",
+    aliases: ["mama-chika-wholesale"],
     name: "Mama Chika Wholesale",
     vertical_type: "market_merchant",
-    tagline: "Private Wholesale Bale & Lace Link",
+    tagline: "Balogun Wholesale Lace, Ankara & Fabrics",
     logoUrl: createLogoBadgeSvg("MC", "#7C2D12", "#F59E0B"),
     iconBg: "#7C2D12",
     theme: {
@@ -132,9 +293,9 @@ export const INITIAL_TENANTS: Tenant[] = [
     marketLocation: "Balogun Market, Plaza B14",
     areaTags: ["Balogun Market", "Lagos"],
     can_dispatch_goods: true,
-    has_public_storefront: false,
+    has_public_storefront: true,
     isVerified: true,
-    statusBadge: "Private",
+    statusBadge: "Store",
     catalogItems: [
       {
         id: "cat-1",
@@ -185,7 +346,7 @@ export const INITIAL_TENANTS: Tenant[] = [
     slug: "emeka-spares",
     name: "Emeka Auto & Spares",
     vertical_type: "market_merchant",
-    tagline: "Private Aspamda Trade Fair Stockist",
+    tagline: "Aspamda Genuine Auto Parts Store",
     logoUrl: createLogoBadgeSvg("EA", "#0F766E", "#FF5A1F"),
     iconBg: "#0F766E",
     theme: {
@@ -200,7 +361,7 @@ export const INITIAL_TENANTS: Tenant[] = [
     can_dispatch_goods: true,
     has_public_storefront: true,
     isVerified: true,
-    statusBadge: "Private",
+    statusBadge: "Store",
     catalogItems: [
       {
         id: "sp-1",
@@ -243,7 +404,7 @@ export const INITIAL_TENANTS: Tenant[] = [
     marketLocation: "Trade Fair Annex Plaza, Lagos",
     areaTags: ["Trade Fair", "Lagos", "Food & Drinks"],
     distanceMeters: 124,
-    distanceLabel: "Straight-line distance: 124m",
+    distanceLabel: "124m away",
     loyaltyCoins: 180,
     isVerified: true,
     statusBadge: "180 pts",
@@ -311,7 +472,7 @@ export const INITIAL_TENANTS: Tenant[] = [
     slug: "tunde-dispatch",
     name: "Tunde Adebayo",
     vertical_type: "solo_driver",
-    tagline: "Verified Solo Rider • Overflow & Direct",
+    tagline: "Verified Solo Rider • Trade Fair & Festac",
     logoUrl: createLogoBadgeSvg("TA", "#065F46", "#FF5A1F"),
     iconBg: "#065F46",
     theme: {
@@ -328,7 +489,7 @@ export const INITIAL_TENANTS: Tenant[] = [
     onlineRiders: 1,
     accept_overflow_orders: true,
     isVerified: true,
-    statusBadge: "18/25",
+    statusBadge: "Verified",
     soloVerification: {
       ninVerified: true,
       licenseVerified: true,
@@ -367,6 +528,33 @@ export const INITIAL_PORTERS: MarketPorter[] = [
   },
 ];
 
+export const INITIAL_RIDERS: LogisticsRider[] = [
+  {
+    id: "rd-1",
+    name: "Samson Okon",
+    phone: "+234 802 334 9001",
+    bikePlate: "LSD-419-QA",
+    zone: "Trade Fair -> Mushin / Ikeja",
+    online: true,
+  },
+  {
+    id: "rd-2",
+    name: "Ibrahim Musa",
+    phone: "+234 805 901 3318",
+    bikePlate: "FKJ-204-LM",
+    zone: "Trade Fair -> Balogun / Island",
+    online: true,
+  },
+  {
+    id: "rd-3",
+    name: "Chukwudi Eze",
+    phone: "+234 813 220 7781",
+    bikePlate: "KJA-883-XB",
+    zone: "Balogun -> Lekki / VI",
+    online: false,
+  },
+];
+
 export const INITIAL_OVERFLOW_JOBS: OverflowPoolJob[] = [
   {
     id: "ov-1",
@@ -396,7 +584,7 @@ export const INITIAL_WAYBILLS: Waybill[] = [
   {
     code: "CMV-TF-8492",
     bagQrCode: "BAG-TF-8492",
-    tenantSlug: "eric-logistics",
+    tenantSlug: "ericlogistics",
     sellerName: "Emeka Auto & Spares",
     sellerPhone: "+234 803 712 4401",
     sellerAccountLabel: "Zenith Bank •• 4910 (Emeka Spares)",
@@ -435,42 +623,42 @@ export const INITIAL_WAYBILLS: Waybill[] = [
     custodyTimeline: [
       {
         id: "ev-1",
-        stage: "1. Open-Bag Packing Proof & Escrow Held",
+        stage: "Packed & Open-Bag Photo Taken",
         actorName: "Emeka Auto & Spares",
         actorRole: "merchant",
         timestamp: "1:12 PM",
-        gpsLabel: "6.4628° N, 3.2414° E (Aspamda)",
-        note: "Open-bag photo captured & sealed in BAG-TF-8492. Funds held in escrow.",
+        gpsLabel: "Aspamda, Trade Fair",
+        note: "Open-bag photo taken before sealing BAG-TF-8492.",
         completed: true,
       },
       {
         id: "ev-2",
-        stage: "2. Market Porter PVC Badge Handoff",
+        stage: "Carried by Market Porter",
         actorName: "Alhaji Musa (PORTER-TF-04)",
         actorRole: "market_porter",
         timestamp: "1:24 PM",
         gpsLabel: "Trade Fair Gate Bike Bay",
-        note: "Zero-smartphone barrow transfer complete. ₦1,000 porter payout settled.",
+        note: "Porter handed bag to dispatch bike. ₦1,000 porter fee paid.",
         completed: true,
       },
       {
         id: "ev-3",
-        stage: "3. Double-QR Rider Pickup + Seller PIN",
+        stage: "On the Way with Rider",
         actorName: "Samson Okon • Eric Logistics",
         actorRole: "rider",
         timestamp: "1:35 PM",
         gpsLabel: "Badagry Expwy Junction",
-        note: "Package QR scanned & seller 4-digit Handoff PIN verified.",
+        note: "Package QR scanned and Seller 4-digit Pickup PIN verified.",
         completed: true,
       },
       {
         id: "ev-4",
-        stage: "4. 100m Geofence Arrival & 3-Way POD Settlement",
+        stage: "Pay on Delivery & Instant Split",
         actorName: "Kolawole Motors (Buyer)",
         actorRole: "buyer",
         timestamp: "Pending",
         gpsLabel: "Ladipo Market (240m away)",
-        note: "Scan sealed QR bag or pay remotely for 4-digit Gate Release PIN.",
+        note: "Scan bag QR or pay remotely for 4-digit Gate PIN.",
         completed: false,
       },
     ],
@@ -478,7 +666,7 @@ export const INITIAL_WAYBILLS: Waybill[] = [
   {
     code: "CMV-BL-3104",
     bagQrCode: "BAG-BL-3104",
-    tenantSlug: "mama-chika-wholesale",
+    tenantSlug: "mamachika",
     sellerName: "Mama Chika Wholesale",
     sellerPhone: "+234 805 612 9082",
     sellerAccountLabel: "GTBank •• 8821 (Chika Fabrics Ltd)",
@@ -498,7 +686,7 @@ export const INITIAL_WAYBILLS: Waybill[] = [
     expiryTimeLabel: "5:15 PM Today",
     expiryMinutesLeft: 109,
     packingPhotoUrl: MOCK_PACKING_PHOTOS.baleFashion,
-    status: "arrived_geofence",
+    status: "arrived",
     distanceToDropoffMeters: 68,
     assignedPorter: {
       badgeCode: "PORTER-BL-12",
@@ -520,70 +708,77 @@ export const INITIAL_WAYBILLS: Waybill[] = [
     custodyTimeline: [
       {
         id: "ev-b1",
-        stage: "1. Open-Bag Packing Proof & Escrow Held",
+        stage: "Packed & Open-Bag Photo Taken",
         actorName: "Mama Chika Wholesale",
         actorRole: "merchant",
         timestamp: "12:40 PM",
-        gpsLabel: "6.4550° N, 3.3841° E (Balogun)",
+        gpsLabel: "Balogun Market",
         note: "12 bundles photographed before sealing BAG-BL-3104.",
         completed: true,
       },
       {
         id: "ev-b2",
-        stage: "2. Market Porter -> Interstate Bus Park",
+        stage: "Carried by Market Porter to Park",
         actorName: "Chinedu Okafor (PORTER-BL-12)",
         actorRole: "market_porter",
         timestamp: "12:58 PM",
         gpsLabel: "Marina Interstate Park",
-        note: "Bus Plate ABJ-419-XJ logged. Porter paid ₦1,500 instantly.",
+        note: "Bus Plate ABJ-419-XJ logged. Porter paid ₦1,500.",
         completed: true,
       },
       {
         id: "ev-b3",
-        stage: "3. Overflow Partner Rider Pickup (85%/15% Split)",
+        stage: "On the Way (Partner Overflow Rider)",
         actorName: "Cumvi Verified Partner Rider",
         actorRole: "partner_rider",
         timestamp: "1:18 PM",
         gpsLabel: "Third Mainland / Yaba",
-        note: "Claimed from idle fleet pool. Seller PIN 1940 verified.",
+        note: "Partner rider picked up with Seller PIN 1940.",
         completed: true,
       },
       {
         id: "ev-b4",
-        stage: "4. Arrived inside 100m Geofence (68m)",
-        actorName: "Cumvi Geofence & Termii Alert",
+        stage: "Rider Arrived at Drop-off (68m)",
+        actorName: "Cumvi Arrival Alert",
         actorRole: "system",
         timestamp: "2:04 PM",
-        gpsLabel: "Jibowu Terminal (68m)",
-        note: "WhatsApp/SMS arrival alert sent to buyer. Ready for POD split.",
+        gpsLabel: "Jibowu Terminal",
+        note: "WhatsApp/SMS alert sent to buyer. Ready for instant pay.",
         completed: true,
       },
     ],
   },
 ];
 
+/**
+ * STRICT PRIVACY RULE:
+ * A brand-new user only sees public delivery companies and food spots here.
+ * Private market sellers (vertical_type === 'market_merchant') NEVER appear on a new user's
+ * home screen or in public search—they only appear after the user opens their private link or QR bag.
+ */
 export const INITIAL_DRAWER_STATE: UserDrawerState = {
   recentSlugs: [
-    "eric-logistics",
-    "mama-chika-wholesale",
-    "zobo-suya-express",
-    "tunde-dispatch",
-  ],
-  savedSlugs: [
-    "eric-logistics",
-    "mama-chika-wholesale",
+    "ericlogistics",
     "quickdrop-dispatch",
     "zobo-suya-express",
-    "emeka-spares",
     "tunde-dispatch",
+    "kano-express",
+    "iyabasira-kitchen",
+    "swiftmile-dispatch",
+    "palmwine-grill",
+  ],
+  savedSlugs: [
+    "ericlogistics",
+    "zobo-suya-express",
+    "quickdrop-dispatch",
+    "tunde-dispatch",
+    "kano-express",
+    "iyabasira-kitchen",
+    "swiftmile-dispatch",
+    "palmwine-grill",
   ],
 };
 
-/**
- * STRICT PRIVACY RULE:
- * Market sellers (vertical_type === 'market_merchant') NEVER appear in public search results.
- * They only appear in a user's personal Recently Used / Saved drawer once visited or QR-scanned.
- */
 export function searchPublicTenants(tenants: Tenant[], query: string): Tenant[] {
   const q = query.trim().toLowerCase();
   return tenants.filter((t) => {
@@ -592,8 +787,7 @@ export function searchPublicTenants(tenants: Tenant[], query: string): Tenant[] 
     return (
       t.name.toLowerCase().includes(q) ||
       t.marketLocation.toLowerCase().includes(q) ||
-      t.areaTags.some((tag) => tag.toLowerCase().includes(q)) ||
-      t.vertical_type.toLowerCase().includes(q)
+      t.areaTags.some((tag) => tag.toLowerCase().includes(q))
     );
   });
 }
@@ -604,7 +798,12 @@ export function resolveTenantByHostOrSlug(
   host?: string
 ): Tenant | undefined {
   if (slug) {
-    const bySlug = tenants.find((t) => t.slug === slug);
+    const clean = slug.toLowerCase();
+    const bySlug = tenants.find(
+      (t) =>
+        t.slug.toLowerCase() === clean ||
+        t.aliases?.some((a) => a.toLowerCase() === clean)
+    );
     if (bySlug) return bySlug;
   }
   if (host) {

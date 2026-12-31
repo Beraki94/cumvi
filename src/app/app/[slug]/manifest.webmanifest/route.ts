@@ -10,7 +10,7 @@ export async function GET(
 
   const name = tenant ? tenant.name : slug.replace(/-/g, " ");
   const primary = tenant?.theme.primary ?? "#0F172A";
-  const tagline = tenant?.tagline ?? "Held until delivered. Powered by Cumvi.";
+  const tagline = tenant?.tagline ?? "Scan. Track. Paid Instantly.";
 
   return Response.json(
     {

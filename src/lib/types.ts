@@ -60,6 +60,7 @@ export interface SoloDriverVerification {
 export interface Tenant {
   id: string;
   slug: string;
+  aliases?: string[];
   name: string;
   vertical_type: VerticalType;
   custom_domain?: string;
@@ -85,10 +86,10 @@ export interface Tenant {
 }
 
 export type WaybillStatus =
-  | "funds_held"
-  | "porter_assigned"
+  | "pending_pickup"
+  | "with_porter"
   | "in_transit"
-  | "arrived_geofence"
+  | "arrived"
   | "delivered";
 
 export interface CustodyEvent {
@@ -115,6 +116,15 @@ export interface MarketPorter {
   marketHub: string;
   phone: string;
   activeJobs: number;
+}
+
+export interface LogisticsRider {
+  id: string;
+  name: string;
+  phone: string;
+  bikePlate: string;
+  zone: string;
+  online: boolean;
 }
 
 export interface OverflowPoolJob {

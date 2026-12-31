@@ -11,10 +11,13 @@ import {
   INITIAL_DRAWER_STATE,
   INITIAL_OVERFLOW_JOBS,
   INITIAL_PORTERS,
+  INITIAL_RIDERS,
   INITIAL_TENANTS,
   INITIAL_WAYBILLS,
 } from "./mock-data";
 import type {
+  CatalogItem,
+  LogisticsRider,
   MarketPorter,
   OverflowPoolJob,
   Tenant,
@@ -23,7 +26,7 @@ import type {
   WaybillStatus,
 } from "./types";
 
-const STORAGE_KEY = "cumvi_phase1_store_v1";
+const STORAGE_KEY = "cumvi_app_v2";
 
 export type UiMode = "light" | "dark";
 
@@ -31,6 +34,7 @@ interface PersistedState {
   tenants: Tenant[];
   waybills: Waybill[];
   porters: MarketPorter[];
+  riders: LogisticsRider[];
   overflowJobs: OverflowPoolJob[];
   drawer: UserDrawerState;
   uiMode: UiMode;
@@ -42,6 +46,7 @@ interface CumviContextValue extends PersistedState {
   toggleUiMode: () => void;
   addTenant: (tenant: Tenant) => void;
   updateTenant: (slug: string, patch: Partial<Tenant>) => void;
+  addCatalogProduct: (slug: string, item: CatalogItem) => void;
   recordRecentSpot: (slug: string) => void;
   toggleSavedSpot: (slug: string) => void;
   addWaybill: (waybill: Waybill) => void;
@@ -51,6 +56,9 @@ interface CumviContextValue extends PersistedState {
     event: Waybill["custodyTimeline"][number],
     nextStatus?: WaybillStatus
   ) => void;
+  addRider: (rider: LogisticsRider) => void;
+  removeRider: (id: string) => void;
+  toggleRiderOnline: (id: string) => void;
   claimOverflowJob: (jobId: string, claimerName: string) => Waybill | null;
   resetDemoData: () => void;
 }
@@ -62,6 +70,7 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
     tenants: INITIAL_TENANTS,
     waybills: INITIAL_WAYBILLS,
     porters: INITIAL_PORTERS,
+    riders: INITIAL_RIDERS,
     overflowJobs: INITIAL_OVERFLOW_JOBS,
     drawer: INITIAL_DRAWER_STATE,
     uiMode: "dark",
@@ -89,13 +98,17 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
             tenants: parsed.tenants?.length ? parsed.tenants : prev.tenants,
             waybills: parsed.waybills?.length ? parsed.waybills : prev.waybills,
             porters: parsed.porters?.length ? parsed.porters : prev.porters,
+            riders: parsed.riders?.length ? parsed.riders : prev.riders,
             overflowJobs: parsed.overflowJobs ?? prev.overflowJobs,
             drawer: parsed.drawer ?? prev.drawer,
-            uiMode: parsed.uiMode === "light" || parsed.uiMode === "dark" ? parsed.uiMode : prev.uiMode,
+            uiMode:
+              parsed.uiMode === "light" || parsed.uiMode === "dark"
+                ? parsed.uiMode
+                : prev.uiMode,
           }));
         }
       } catch {
-        // Ignore malformed storage and keep defaults
+        // Ignore malformed storage
       }
       setHydrated(true);
     });
@@ -109,7 +122,7 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
   }, [state, hydrated]);
 
@@ -151,34 +164,58 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({
       ...prev,
       tenants: prev.tenants.map((t) =>
-        t.slug === slug ? { ...t, ...patch } : t
+        t.slug === slug || t.aliases?.includes(slug) ? { ...t, ...patch } : t
       ),
     }));
   }, []);
 
-  const recordRecentSpot = useCallback((slug: string) => {
+  const addCatalogProduct = useCallback((slug: string, item: CatalogItem) => {
     setState((prev) => ({
       ...prev,
-      drawer: {
-        ...prev.drawer,
-        recentSlugs: [
-          slug,
-          ...prev.drawer.recentSlugs.filter((s) => s !== slug),
-        ].slice(0, 8),
-      },
+      tenants: prev.tenants.map((t) => {
+        if (t.slug !== slug && !t.aliases?.includes(slug)) return t;
+        return {
+          ...t,
+          has_public_storefront: true,
+          catalogItems: [item, ...(t.catalogItems ?? [])],
+        };
+      }),
     }));
+  }, []);
+
+  const recordRecentSpot = useCallback((slug: string) => {
+    setState((prev) => {
+      const matched = prev.tenants.find(
+        (t) => t.slug === slug || t.aliases?.includes(slug)
+      );
+      const canonical = matched?.slug ?? slug;
+      return {
+        ...prev,
+        drawer: {
+          ...prev.drawer,
+          recentSlugs: [
+            canonical,
+            ...prev.drawer.recentSlugs.filter((s) => s !== canonical),
+          ].slice(0, 8),
+        },
+      };
+    });
   }, []);
 
   const toggleSavedSpot = useCallback((slug: string) => {
     setState((prev) => {
-      const exists = prev.drawer.savedSlugs.includes(slug);
+      const matched = prev.tenants.find(
+        (t) => t.slug === slug || t.aliases?.includes(slug)
+      );
+      const canonical = matched?.slug ?? slug;
+      const exists = prev.drawer.savedSlugs.includes(canonical);
       return {
         ...prev,
         drawer: {
           ...prev.drawer,
           savedSlugs: exists
-            ? prev.drawer.savedSlugs.filter((s) => s !== slug)
-            : [slug, ...prev.drawer.savedSlugs],
+            ? prev.drawer.savedSlugs.filter((s) => s !== canonical)
+            : [canonical, ...prev.drawer.savedSlugs],
         },
       };
     });
@@ -221,6 +258,29 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const addRider = useCallback((rider: LogisticsRider) => {
+    setState((prev) => ({
+      ...prev,
+      riders: [rider, ...prev.riders],
+    }));
+  }, []);
+
+  const removeRider = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      riders: prev.riders.filter((r) => r.id !== id),
+    }));
+  }, []);
+
+  const toggleRiderOnline = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      riders: prev.riders.map((r) =>
+        r.id === id ? { ...r, online: !r.online } : r
+      ),
+    }));
+  }, []);
+
   const claimOverflowJob = useCallback(
     (jobId: string, claimerName: string): Waybill | null => {
       let created: Waybill | null = null;
@@ -230,15 +290,15 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
         created = {
           code: job.waybillCode,
           bagQrCode: `BAG-${job.waybillCode.slice(-4)}`,
-          tenantSlug: "eric-logistics",
-          sellerName: "Partner Market Seller (Overflow)",
+          tenantSlug: "ericlogistics",
+          sellerName: "Partner Market Seller",
           sellerPhone: "+234 803 111 4020",
           sellerAccountLabel: "Access Bank •• 3319",
           buyerName: "Verified Trade Buyer",
           buyerPhone: "+234 809 551 2201",
           pickupLocation: job.originMarket,
           dropoffLocation: job.dropoffZone,
-          itemSummary: "Closing-Hour Overflow Wholesale Dispatch",
+          itemSummary: "Closing-Hour Partner Dispatch",
           itemValueNgn: 18500,
           deliveryFeeNgn: job.deliveryFeeNgn,
           porterFeeNgn: 0,
@@ -253,7 +313,7 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
           status: "in_transit",
           distanceToDropoffMeters: 310,
           assignedRider: {
-            name: `${claimerName} (Masked Partner)`,
+            name: "Cumvi Verified Partner Rider",
             phone: "+234 700 882 5500",
             maskedProxyPhone: "+234 700 882 5500",
             isOverflowPartner: true,
@@ -264,12 +324,12 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
           custodyTimeline: [
             {
               id: `ov-ev-1-${Date.now()}`,
-              stage: "1. Closing-Hour Overflow Claimed (85%/15% Split)",
+              stage: "Picked Up by Partner Rider",
               actorName: "Cumvi Verified Partner Rider",
               actorRole: "partner_rider",
               timestamp: "Just now",
               gpsLabel: job.originMarket,
-              note: `Claimed by ${claimerName}. Identity masked as Cumvi Verified Partner Rider.`,
+              note: `Picked up by ${claimerName} as Cumvi Verified Partner Rider.`,
               completed: true,
             },
           ],
@@ -290,9 +350,10 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
       tenants: INITIAL_TENANTS,
       waybills: INITIAL_WAYBILLS,
       porters: INITIAL_PORTERS,
+      riders: INITIAL_RIDERS,
       overflowJobs: INITIAL_OVERFLOW_JOBS,
       drawer: INITIAL_DRAWER_STATE,
-      uiMode: "dark",
+      uiMode: state.uiMode,
     };
     setState(fresh);
     try {
@@ -300,7 +361,7 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
-  }, []);
+  }, [state.uiMode]);
 
   return (
     <CumviContext.Provider
@@ -311,11 +372,15 @@ export function CumviProvider({ children }: { children: React.ReactNode }) {
         toggleUiMode,
         addTenant,
         updateTenant,
+        addCatalogProduct,
         recordRecentSpot,
         toggleSavedSpot,
         addWaybill,
         updateWaybill,
         appendCustodyEvent,
+        addRider,
+        removeRider,
+        toggleRiderOnline,
         claimOverflowJob,
         resetDemoData,
       }}

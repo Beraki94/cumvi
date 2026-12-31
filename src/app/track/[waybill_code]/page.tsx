@@ -8,20 +8,20 @@ import {
   CheckCircle2,
   Clock,
   KeyRound,
-  Lock,
   MapPin,
   Phone,
   QrCode,
   ShieldCheck,
   Volume2,
 } from "lucide-react";
+import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { useCumvi } from "@/lib/cumvi-store";
 import { formatNgn } from "@/lib/mock-data";
 
 function BuyerTrackContent() {
   const params = useParams<{ waybill_code: string }>();
   const codeParam = decodeURIComponent(params.waybill_code);
-  const { waybills, updateWaybill, appendCustodyEvent } = useCumvi();
+  const { waybills, updateWaybill, appendCustodyEvent, uiMode } = useCumvi();
 
   const waybill = useMemo(
     () =>
@@ -42,32 +42,33 @@ function BuyerTrackContent() {
 
   const totalPayable =
     waybill.itemValueNgn + waybill.deliveryFeeNgn + waybill.platformFeeNgn;
-  const riderOverflowShare = waybill.isOverflowJob
-    ? Math.round(waybill.deliveryFeeNgn * 0.85)
-    : waybill.deliveryFeeNgn;
-  const partnerOverflowShare = waybill.isOverflowJob
-    ? waybill.deliveryFeeNgn - riderOverflowShare
-    : 0;
 
-  const trigger4GSpeakerVoice = (message: string) => {
+  const stepIndex =
+    waybill.status === "delivered"
+      ? 3
+      : waybill.status === "in_transit" || waybill.status === "arrived"
+      ? 2
+      : 1;
+
+  const triggerSpeakerVoice = (message: string) => {
     setSpeakerAlert(message);
     try {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         const utter = new SpeechSynthesisUtterance(
-          `Cumvi payment confirmed. ${formatNgn(
-            waybill.itemValueNgn
-          )} settled to ${waybill.sellerName}.`
+          `Payment confirmed. ${formatNgn(waybill.itemValueNgn)} paid to ${
+            waybill.sellerName
+          }.`
         );
         utter.rate = 1.02;
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(utter);
       }
     } catch {
-      // Ignore if speech synthesis is unavailable
+      // ignore
     }
   };
 
-  const handleSettlePod = () => {
+  const handlePaySplit = () => {
     const isRemote = payMode === "remote_pin";
     updateWaybill(waybill.code, {
       paidRemotely: isRemote,
@@ -78,79 +79,75 @@ function BuyerTrackContent() {
       waybill.code,
       {
         id: `ev-pod-${Date.now()}`,
-        stage: isRemote
-          ? "5. Remote POD Paid — 4-Digit Gate Release PIN Unlocked"
-          : "5. Sealed Bag Scanned & 3-Way POD Split Settled",
+        stage: "Delivered & Paid",
         actorName: waybill.buyerName,
         actorRole: "buyer",
         timestamp: "Just now",
         gpsLabel: waybill.dropoffLocation,
-        note: `Paystack/Monnify 3-way split settled: ${formatNgn(
+        note: `Instant payout sent: ${formatNgn(
           waybill.itemValueNgn
-        )} Seller, ${formatNgn(waybill.deliveryFeeNgn)} Logistics, ${formatNgn(
-          waybill.platformFeeNgn
-        )} Cumvi.`,
+        )} to ${waybill.sellerName} and ${formatNgn(
+          waybill.deliveryFeeNgn
+        )} to dispatch.`,
         completed: true,
       },
       "delivered"
     );
 
-    trigger4GSpeakerVoice(
-      `4G Cloud Speaker (Hub #02): Payment received! ${formatNgn(
+    triggerSpeakerVoice(
+      `Counter Speaker Announced: Payment received! ${formatNgn(
         waybill.itemValueNgn
-      )} settled to ${waybill.sellerName} (${
-        waybill.sellerAccountLabel
-      }) & ${formatNgn(waybill.deliveryFeeNgn)} to dispatch.`
+      )} sent to ${waybill.sellerName} & ${formatNgn(
+        waybill.deliveryFeeNgn
+      )} to dispatch.`
     );
   };
 
   return (
-    <div className="min-h-[calc(100dvh-3rem)] bg-[#E2E8F0] dark:bg-[#070B14] flex justify-center">
-      <div className="w-full max-w-md min-h-[calc(100dvh-3rem)] bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white shadow-2xl flex flex-col pb-12 border-x border-slate-200 dark:border-white/10">
-        {/* Top Navy Header */}
-        <header className="bg-[#0F172A] text-white px-4 pt-3 pb-4">
+    <div className="min-h-dvh bg-[#E2E8F0] dark:bg-[#070B14] flex justify-center">
+      <div className="w-full max-w-md min-h-dvh bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white shadow-2xl flex flex-col pb-12 border-x border-slate-200 dark:border-white/10">
+        {/* Clean Header */}
+        <header className="bg-slate-50 dark:bg-[#0B1222] px-4 pt-3 pb-4 border-b border-slate-200 dark:border-white/10">
           <div className="flex items-center justify-between mb-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-transparent px-3 py-1.5 text-xs font-semibold"
             >
               <ArrowLeft className="h-4 w-4" />
-              Drawer
+              Home
             </Link>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/cumvi-logo-dark.png"
-              alt="cumvi"
-              className="h-5 w-auto object-contain"
-            />
+            <div className="flex items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={
+                  uiMode === "dark"
+                    ? "/brand/cumvi-logo-dark.png"
+                    : "/brand/cumvi-logo-light.png"
+                }
+                alt="cumvi"
+                className="h-5 w-auto object-contain"
+              />
+              <ThemeToggleButton />
+            </div>
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <div className="text-[11px] font-mono text-[#FF5A1F] font-bold">
-                WAYBILL {waybill.code} • {waybill.bagQrCode}
+              <div className="text-[11px] font-mono font-bold text-[#FF5A1F]">
+                Package {waybill.code}
               </div>
               <h1 className="text-base font-extrabold mt-0.5">
                 {waybill.sellerName} → {waybill.buyerName}
               </h1>
             </div>
-            <span
-              className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase ${
-                waybill.paymentSettled
-                  ? "bg-emerald-500 text-[#0F172A]"
-                  : "bg-[#FF5A1F] text-[#0F172A]"
-              }`}
-            >
-              {waybill.status.replace("_", " ")}
-            </span>
           </div>
 
-          <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-300">
+          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5 text-[#FF5A1F]" />
               {waybill.dropoffLocation}
             </span>
-            <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
+            <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300 font-semibold">
               <Clock className="h-3.5 w-3.5" />
               {waybill.expiryTimeLabel}
             </span>
@@ -158,12 +155,50 @@ function BuyerTrackContent() {
         </header>
 
         <main className="p-4 space-y-4">
-          {/* 4G Cloud Speaker Animated Alert */}
+          {/* Simple 3-Step Visual Progress Bar: Packed -> On the Way -> Delivered */}
+          <section className="rounded-2xl bg-[#F1F5F9] dark:bg-white/5 border border-slate-200 dark:border-white/10 p-4">
+            <div className="grid grid-cols-3 gap-2 text-center relative">
+              {[
+                { num: 1, label: "Packed" },
+                { num: 2, label: "On the Way" },
+                { num: 3, label: "Delivered" },
+              ].map((step) => {
+                const done = stepIndex >= step.num;
+                return (
+                  <div
+                    key={step.num}
+                    className="flex flex-col items-center gap-1.5"
+                  >
+                    <div
+                      className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-extrabold border-2 transition ${
+                        done
+                          ? "bg-[#FF5A1F] border-[#FF5A1F] text-[#0F172A]"
+                          : "bg-white dark:bg-white/10 border-slate-300 dark:border-white/20 text-slate-400"
+                      }`}
+                    >
+                      {done ? <CheckCircle2 className="h-4 w-4" /> : step.num}
+                    </div>
+                    <span
+                      className={`text-xs font-bold ${
+                        done
+                          ? "text-[#0F172A] dark:text-white"
+                          : "text-slate-400"
+                      }`}
+                    >
+                      {step.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Out-loud Counter Speaker Announcement */}
           {speakerAlert && (
-            <div className="rounded-2xl bg-[#0F172A] text-white p-4 border-2 border-[#FF5A1F] shadow-xl space-y-1.5 animate-pulse">
+            <div className="rounded-2xl bg-[#0F172A] text-white p-4 border-2 border-[#FF5A1F] shadow-xl space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-extrabold text-[#FF5A1F]">
                 <Volume2 className="h-4 w-4" />
-                4G CLOUD SPEAKER MQTT VOICE WEBHOOK
+                Hub Speaker Announcement
               </div>
               <p className="text-xs text-slate-100 leading-relaxed">
                 {speakerAlert}
@@ -171,21 +206,21 @@ function BuyerTrackContent() {
             </div>
           )}
 
-          {/* Open-Bag Packing Photo Proof */}
+          {/* Seller's Open-Bag Packing Photo */}
           <section className="rounded-2xl border border-slate-200 dark:border-white/10 overflow-hidden bg-[#F1F5F9] dark:bg-white/5">
             <div className="px-3.5 py-2.5 flex items-center justify-between bg-white dark:bg-[#0B1222] border-b border-slate-200 dark:border-white/10">
               <span className="text-xs font-extrabold flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                Open-Bag Packing Photo Proof
+                Seller&apos;s Open-Bag Photo
               </span>
-              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                Pre-Seal R2 WebP
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                Taken before sealing
               </span>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={waybill.packingPhotoUrl}
-              alt="Open-bag packing proof"
+              alt="Seller open-bag photo"
               className="w-full h-44 object-cover"
             />
             <div className="p-3 text-xs font-semibold text-[#0F172A] dark:text-white">
@@ -193,24 +228,21 @@ function BuyerTrackContent() {
             </div>
           </section>
 
-          {/* Assigned / Masked Rider Card */}
+          {/* Rider Contact Card */}
           {waybill.assignedRider && (
             <div className="rounded-2xl bg-[#F1F5F9] dark:bg-white/5 border border-slate-200 dark:border-white/10 p-3.5 flex items-center justify-between gap-2">
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  {waybill.isOverflowJob
-                    ? "Overflow Partner Dispatch"
-                    : "Verified Rider"}
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
+                  Your Delivery Rider
                 </div>
-                <div className="text-xs font-extrabold text-[#0F172A] dark:text-white mt-0.5">
+                <div className="text-xs font-extrabold mt-0.5">
                   {waybill.isOverflowJob
-                    ? waybill.fulfillingCompanyMaskedName ??
-                      "Cumvi Verified Partner Rider"
+                    ? "Cumvi Verified Partner Rider"
                     : waybill.assignedRider.name}
                 </div>
                 {waybill.assignedPorter?.busPlate && (
                   <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-                    Bus Park Plate: {waybill.assignedPorter.busPlate}
+                    Bus Plate: {waybill.assignedPorter.busPlate}
                   </div>
                 )}
               </div>
@@ -222,99 +254,40 @@ function BuyerTrackContent() {
                 className="rounded-full bg-[#0F172A] dark:bg-white text-white dark:text-[#0F172A] px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5"
               >
                 <Phone className="h-3.5 w-3.5 text-[#FF5A1F]" />
-                Masked Call
+                Call Rider
               </a>
             </div>
           )}
 
-          {/* 4-Point Live Chain-of-Custody Timeline */}
-          <section className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] p-4 space-y-3">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              4-Point Chain-of-Custody Timeline
-            </h2>
-            <div className="space-y-3">
-              {waybill.custodyTimeline.map((ev) => (
-                <div key={ev.id} className="flex items-start gap-2.5">
-                  <div
-                    className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center shrink-0 ${
-                      ev.completed
-                        ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                        : "bg-slate-100 dark:bg-white/10 text-slate-400"
-                    }`}
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-xs font-extrabold text-[#0F172A] dark:text-white">
-                      {ev.stage}
-                    </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {ev.actorName} • {ev.timestamp} • {ev.gpsLabel}
-                    </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-                      {ev.note}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Pay-on-Delivery (POD) 3-Way Split Checkout & Gate Release PIN */}
+          {/* Pay-on-Delivery Instant Split Card */}
           <section className="rounded-3xl bg-[#0F172A] text-white p-4 space-y-3.5 shadow-xl">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold flex items-center gap-1.5">
-                <Lock className="h-4 w-4 text-[#FF5A1F]" />
-                Pay-on-Delivery 3-Way Split Escrow
+              <span className="text-xs font-extrabold">
+                Instant Pay on Delivery
               </span>
-              <span className="text-xs font-extrabold text-[#FF5A1F]">
+              <span className="text-sm font-extrabold text-[#FF5A1F]">
                 {formatNgn(totalPayable)}
               </span>
             </div>
 
-            {/* 3-Way Split Breakdown */}
+            {/* Clear Payout Breakdown */}
             <div className="rounded-2xl bg-white/5 border border-white/10 p-3 space-y-1.5 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-300">
-                  1. Goods → {waybill.sellerName}
+                  Goods → {waybill.sellerName}
                 </span>
                 <span className="font-bold">
                   {formatNgn(waybill.itemValueNgn)}
                 </span>
               </div>
-              {waybill.isOverflowJob ? (
-                <>
-                  <div className="flex justify-between">
-                    <span className="text-slate-300">
-                      2a. Fulfilling Rider (85% Overflow)
-                    </span>
-                    <span className="font-bold text-emerald-300">
-                      {formatNgn(riderOverflowShare)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-300">
-                      2b. Origin Partner (15% Overflow)
-                    </span>
-                    <span className="font-bold">
-                      {formatNgn(partnerOverflowShare)}
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <div className="flex justify-between">
-                  <span className="text-slate-300">
-                    2. Delivery → Logistics Account
-                  </span>
-                  <span className="font-bold">
-                    {formatNgn(waybill.deliveryFeeNgn)}
-                  </span>
-                </div>
-              )}
-              <div className="flex justify-between border-t border-white/10 pt-1.5">
-                <span className="text-slate-400">
-                  3. Cumvi Platform Escrow Fee
+              <div className="flex justify-between">
+                <span className="text-slate-300">Delivery → Dispatch</span>
+                <span className="font-bold">
+                  {formatNgn(waybill.deliveryFeeNgn)}
                 </span>
+              </div>
+              <div className="flex justify-between border-t border-white/10 pt-1.5">
+                <span className="text-slate-400">Cumvi Service Fee</span>
                 <span className="font-bold text-[#FF5A1F]">
                   {formatNgn(waybill.platformFeeNgn)}
                 </span>
@@ -325,7 +298,7 @@ function BuyerTrackContent() {
               <div className="rounded-2xl bg-emerald-500/15 border border-emerald-400/35 p-4 space-y-3">
                 <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-300">
                   <CheckCircle2 className="h-4 w-4" />
-                  3-Way Split Settled • Funds Released!
+                  Paid! Seller &amp; Dispatch Credited Instantly
                 </div>
                 <div className="rounded-xl bg-[#0F172A] p-3 flex items-center justify-between border border-white/10">
                   <div>
@@ -339,14 +312,13 @@ function BuyerTrackContent() {
                   <KeyRound className="h-7 w-7 text-[#FF5A1F]" />
                 </div>
 
-                {/* Rider verification check for Gate Release PIN */}
                 <div className="flex gap-2">
                   <input
                     type="text"
                     maxLength={4}
                     value={enteredPin}
                     onChange={(e) => setEnteredPin(e.target.value)}
-                    placeholder="Verify Gate PIN"
+                    placeholder="Confirm Gate PIN"
                     className="flex-1 rounded-xl bg-black/30 border border-white/15 px-3 py-2 text-xs font-mono text-white"
                   />
                   <button
@@ -358,12 +330,12 @@ function BuyerTrackContent() {
                     }
                     className="rounded-xl bg-emerald-400 text-[#0F172A] px-3 py-2 text-xs font-extrabold"
                   >
-                    Release Bag
+                    Verify
                   </button>
                 </div>
                 {pinVerified && (
                   <p className="text-[11px] font-bold text-emerald-300">
-                    Gate Release PIN matched! Sealed bag unlocked for handover.
+                    PIN verified! Package handed over cleanly.
                   </p>
                 )}
               </div>
@@ -380,7 +352,7 @@ function BuyerTrackContent() {
                     }`}
                   >
                     <QrCode className="h-3.5 w-3.5" />
-                    Physical Bag Scan
+                    Scan &amp; Pay Now
                   </button>
                   <button
                     type="button"
@@ -392,18 +364,18 @@ function BuyerTrackContent() {
                     }`}
                   >
                     <KeyRound className="h-3.5 w-3.5" />
-                    Remote Gate PIN
+                    Pay Remotely
                   </button>
                 </div>
 
                 <button
                   type="button"
-                  onClick={handleSettlePod}
+                  onClick={handlePaySplit}
                   className="w-full rounded-full bg-[#FF5A1F] py-3.5 text-xs font-extrabold text-[#0F172A] shadow-lg hover:brightness-110 transition"
                 >
                   {payMode === "remote_pin"
-                    ? `Pay ${formatNgn(totalPayable)} & Unlock Gate PIN`
-                    : `Scan Sealed Bag & Pay ${formatNgn(totalPayable)} Split`}
+                    ? `Pay ${formatNgn(totalPayable)} & Get 4-Digit Gate PIN`
+                    : `Scan & Pay ${formatNgn(totalPayable)} Now`}
                 </button>
               </>
             )}
@@ -418,8 +390,8 @@ export default function BuyerTrackPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-dvh bg-[#0F172A] text-white flex items-center justify-center text-xs font-semibold">
-          Loading waybill tracking...
+        <div className="min-h-[calc(100dvh-3rem)] bg-[#0F172A] text-white flex items-center justify-center text-xs font-semibold">
+          Loading tracking details...
         </div>
       }
     >

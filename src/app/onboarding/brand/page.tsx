@@ -10,13 +10,13 @@ import {
   Rocket,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Upload,
 } from "lucide-react";
 import {
   buildAccessibleTheme,
   extractThemeFromImageUrl,
 } from "@/lib/color-extractor";
+import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { useCumvi } from "@/lib/cumvi-store";
 import { createLogoBadgeSvg } from "@/lib/mock-photos";
 import type { BrandTheme, Tenant, VerticalType } from "@/lib/types";
@@ -35,7 +35,7 @@ const SAMPLE_LOGOS: {
     slug: "kano-express",
     vertical: "logistics",
     market: "Trade Fair Complex, Lagos",
-    tagline: "North-South Same-Day Cargo & Escrow",
+    tagline: "North-South Same-Day Delivery",
     customDomain: "kanoexpress.ng",
     dataUrl: createLogoBadgeSvg("KE", "#1E293B", "#10B981"),
   },
@@ -44,7 +44,7 @@ const SAMPLE_LOGOS: {
     slug: "adaobi-lace",
     vertical: "market_merchant",
     market: "Balogun Market, Block C",
-    tagline: "Private Wholesale Bridal & Ankara Bales",
+    tagline: "Wholesale Bridal & Ankara Store",
     customDomain: "",
     dataUrl: createLogoBadgeSvg("AL", "#581C87", "#F59E0B"),
   },
@@ -58,11 +58,11 @@ const SAMPLE_LOGOS: {
     dataUrl: createLogoBadgeSvg("MZ", "#991B1B", "#FACC15"),
   },
   {
-    name: "Cumvi Official Mark",
+    name: "Cumvi Hub Dispatch",
     slug: "cumvi-hub",
     vertical: "logistics",
     market: "Trade Fair Gate 1, Lagos",
-    tagline: "Held until delivered.",
+    tagline: "Scan. Track. Paid Instantly.",
     customDomain: "hub.cumvi.com",
     dataUrl: "/brand/cumvi-icon.png",
   },
@@ -77,7 +77,7 @@ export default function BrandOnboardingPage() {
   const [customDomain, setCustomDomain] = useState("kanoexpress.ng");
   const [vertical, setVertical] = useState<VerticalType>("logistics");
   const [marketLocation, setMarketLocation] = useState("Trade Fair Complex, Lagos");
-  const [tagline, setTagline] = useState("North-South Same-Day Cargo & Escrow");
+  const [tagline, setTagline] = useState("North-South Same-Day Delivery");
   const [logoUrl, setLogoUrl] = useState(SAMPLE_LOGOS[0].dataUrl);
 
   const [palette, setPalette] = useState<string[]>(["#1E293B", "#10B981", "#F8FAFC"]);
@@ -140,21 +140,23 @@ export default function BrandOnboardingPage() {
       name: businessName.trim() || "My Business",
       vertical_type: vertical,
       custom_domain: customDomain.trim() || undefined,
-      tagline: tagline.trim() || "Held until delivered.",
+      tagline: tagline.trim() || "Scan. Track. Paid Instantly.",
       logoUrl,
       iconBg: theme.primary,
       theme,
       marketLocation: marketLocation.trim() || "Trade Fair, Lagos",
       areaTags: ["Trade Fair", "Lagos", marketLocation],
       distanceMeters: 140,
-      distanceLabel: "140m away • Live",
-      onlineRiders: vertical === "logistics" ? 8 : vertical === "solo_driver" ? 1 : undefined,
-      accept_overflow_orders: vertical === "logistics" || vertical === "solo_driver",
+      distanceLabel: "140m away",
+      onlineRiders:
+        vertical === "logistics" ? 8 : vertical === "solo_driver" ? 1 : undefined,
+      accept_overflow_orders:
+        vertical === "logistics" || vertical === "solo_driver",
       can_dispatch_goods: vertical === "market_merchant",
-      has_public_storefront: vertical === "market_merchant" ? false : undefined,
+      has_public_storefront: vertical === "market_merchant" ? true : undefined,
       loyaltyCoins: vertical === "restaurant" ? 120 : undefined,
       isVerified: true,
-      statusBadge: vertical === "market_merchant" ? "Private" : "New PWA",
+      statusBadge: vertical === "market_merchant" ? "Store" : "New",
       zoneRates:
         vertical === "logistics"
           ? [
@@ -194,45 +196,41 @@ export default function BrandOnboardingPage() {
   };
 
   return (
-    <div className="min-h-[calc(100dvh-3rem)] bg-[#F1F5F9] dark:bg-[#0F172A] text-[#0F172A] dark:text-white">
+    <div className="min-h-dvh bg-[#F1F5F9] dark:bg-[#0F172A] text-[#0F172A] dark:text-white">
       <div className="mx-auto max-w-4xl px-4 py-5 pb-16">
-        {/* Top bar */}
         <div className="flex items-center justify-between mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/15 border border-slate-200 dark:border-transparent px-3.5 py-2 text-xs font-semibold text-[#0F172A] dark:text-white transition"
+            className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/15 border border-slate-200 dark:border-transparent px-3.5 py-2 text-xs font-semibold"
           >
             <ArrowLeft className="h-4 w-4" />
-            Cumvi Drawer
+            Home
           </Link>
-          <div className="flex items-center gap-2 text-xs font-bold text-[#FF5A1F]">
-            <Sparkles className="h-4 w-4" />
-            AI Logo-to-Theme Extractor
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-[#FF5A1F]">
+              Business Brand Setup
+            </span>
+            <ThemeToggleButton />
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Column: Upload & Brand Tokens */}
+          {/* Left Column */}
           <div className="lg:col-span-7 space-y-5">
             <div className="rounded-3xl bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 p-5 shadow-sm">
               <h1 className="text-lg font-extrabold tracking-tight">
-                1. Upload Logo &amp; Extract WCAG Theme Tokens
+                1. Upload Your Logo &amp; Pick Colors
               </h1>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                Cumvi automatically clusters dominant logo colors and calculates
-                WCAG-accessible tokens (<code className="text-[#FF5A1F] dark:text-slate-200">--brand-primary</code>,{" "}
-                <code className="text-[#FF5A1F] dark:text-slate-200">--brand-accent</code>,{" "}
-                <code className="text-[#FF5A1F] dark:text-slate-200">--brand-surface</code>).
+                Upload your logo and Cumvi automatically picks matching colors
+                for your mobile store and home-screen icon.
               </p>
 
-              {/* Upload zone */}
               <label className="mt-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 dark:border-white/20 hover:border-[#FF5A1F] bg-slate-50 dark:bg-black/20 p-5 cursor-pointer transition">
                 <Upload className="h-6 w-6 text-[#FF5A1F] mb-2" />
-                <span className="text-xs font-bold text-[#0F172A] dark:text-white">
-                  Upload PNG / JPG / SVG Business Logo
-                </span>
+                <span className="text-xs font-bold">Upload Business Logo</span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Processed locally via HTML5 Canvas color clustering
+                  PNG, JPG, or SVG
                 </span>
                 <input
                   type="file"
@@ -242,10 +240,9 @@ export default function BrandOnboardingPage() {
                 />
               </label>
 
-              {/* Instant Sample Logos */}
               <div className="mt-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                  Or test instantly with a Nigerian SMB logo
+                  Or try a sample business
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {SAMPLE_LOGOS.map((sample) => (
@@ -256,7 +253,7 @@ export default function BrandOnboardingPage() {
                       className={`flex items-center gap-2 rounded-xl border p-2 text-left transition ${
                         slug === sample.slug
                           ? "bg-[#FF5A1F]/10 dark:bg-white/15 border-[#FF5A1F]"
-                          : "bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10"
+                          : "bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10"
                       }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -273,18 +270,17 @@ export default function BrandOnboardingPage() {
                 </div>
               </div>
 
-              {/* Extracted Palette + Contrast */}
               <div className="mt-5 pt-4 border-t border-slate-200 dark:border-white/10">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-bold flex items-center gap-1.5">
                     <Palette className="h-4 w-4 text-[#FF5A1F]" />
                     {extracting
-                      ? "Extracting colors..."
-                      : "Extracted Palette & Manual Tweaks"}
+                      ? "Picking colors..."
+                      : "Your Brand Colors"}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
                     <CheckCircle2 className="h-3 w-3" />
-                    WCAG {theme.contrastRatio}:1
+                    Easy to Read
                   </span>
                 </div>
 
@@ -297,7 +293,6 @@ export default function BrandOnboardingPage() {
                         setTheme(buildAccessibleTheme(hex, theme.accent))
                       }
                       className="flex-1 rounded-xl border border-slate-200 dark:border-white/15 p-1.5 bg-slate-50 dark:bg-black/25 hover:border-[#FF5A1F] transition"
-                      title={`Set ${hex} as Primary`}
                     >
                       <div
                         className="h-6 w-full rounded-lg"
@@ -313,9 +308,7 @@ export default function BrandOnboardingPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <label className="rounded-xl bg-slate-50 dark:bg-black/25 border border-slate-200 dark:border-white/10 p-2.5 flex items-center justify-between">
                     <div>
-                      <div className="text-[11px] font-bold text-[#0F172A] dark:text-slate-200">
-                        --brand-primary
-                      </div>
+                      <div className="text-[11px] font-bold">Main Color</div>
                       <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                         {theme.primary}
                       </div>
@@ -324,16 +317,16 @@ export default function BrandOnboardingPage() {
                       type="color"
                       value={theme.primary}
                       onChange={(e) =>
-                        setTheme(buildAccessibleTheme(e.target.value, theme.accent))
+                        setTheme(
+                          buildAccessibleTheme(e.target.value, theme.accent)
+                        )
                       }
                       className="h-8 w-10 rounded cursor-pointer bg-transparent border-0"
                     />
                   </label>
                   <label className="rounded-xl bg-slate-50 dark:bg-black/25 border border-slate-200 dark:border-white/10 p-2.5 flex items-center justify-between">
                     <div>
-                      <div className="text-[11px] font-bold text-[#0F172A] dark:text-slate-200">
-                        --brand-accent
-                      </div>
+                      <div className="text-[11px] font-bold">Button Color</div>
                       <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                         {theme.accent}
                       </div>
@@ -342,7 +335,9 @@ export default function BrandOnboardingPage() {
                       type="color"
                       value={theme.accent}
                       onChange={(e) =>
-                        setTheme(buildAccessibleTheme(theme.primary, e.target.value))
+                        setTheme(
+                          buildAccessibleTheme(theme.primary, e.target.value)
+                        )
                       }
                       className="h-8 w-10 rounded cursor-pointer bg-transparent border-0"
                     />
@@ -351,11 +346,8 @@ export default function BrandOnboardingPage() {
               </div>
             </div>
 
-            {/* Storefront Routing & Vertical Config */}
             <div className="rounded-3xl bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 p-5 space-y-3.5 shadow-sm">
-              <h2 className="text-base font-extrabold">
-                2. White-Label Routing &amp; Category Template
-              </h2>
+              <h2 className="text-base font-extrabold">2. Business Details</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
@@ -373,77 +365,73 @@ export default function BrandOnboardingPage() {
                           .replace(/^-|-$/g, "")
                       );
                     }}
-                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                    Storefront Slug (cumvi.com/app/...)
+                    Your App Link (cumvi.com/app/...)
                   </label>
                   <input
                     type="text"
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
-                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono text-[#0F172A] dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                    Vertical Template
+                    Business Type
                   </label>
                   <select
                     value={vertical}
-                    onChange={(e) => setVertical(e.target.value as VerticalType)}
-                    className="w-full rounded-xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-white/10 px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                    onChange={(e) =>
+                      setVertical(e.target.value as VerticalType)
+                    }
+                    className="w-full rounded-xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-white/10 px-3 py-2 text-xs"
                   >
-                    <option value="logistics">Logistics &amp; Dispatch (Public)</option>
+                    <option value="logistics">Delivery / Logistics</option>
                     <option value="market_merchant">
-                      Wholesale / Market Seller (Private)
+                      Market Seller (Private Link)
                     </option>
-                    <option value="restaurant">Food &amp; Drinks (Menu Grid)</option>
-                    <option value="solo_driver">
-                      Solo Verified Driver (₦20k Cap)
-                    </option>
+                    <option value="restaurant">Food &amp; Drinks</option>
+                    <option value="solo_driver">Solo Driver</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                    Custom Domain (Optional SaaS Host)
+                    Website Domain (Optional)
                   </label>
                   <input
                     type="text"
                     value={customDomain}
                     onChange={(e) => setCustomDomain(e.target.value)}
                     placeholder="ericlogistics.com"
-                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono text-[#0F172A] dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono"
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                    Market / Hub Location
+                    Market / Area Location
                   </label>
                   <input
                     type="text"
                     value={marketLocation}
                     onChange={(e) => setMarketLocation(e.target.value)}
-                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Live Home Screen Icon & Storefront Preview */}
+          {/* Right Column: Phone Preview */}
           <div className="lg:col-span-5 space-y-5">
-            {/* Home Screen PWA Icon Preview */}
             <div className="rounded-3xl bg-[#E2E8F0] text-[#0F172A] p-5 shadow-xl">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-extrabold flex items-center gap-1.5">
                   <Smartphone className="h-4 w-4" />
-                  PWA Home Screen Icon
-                </span>
-                <span className="text-[10px] font-mono text-slate-600">
-                  /app/{slug || "brand"}/manifest.webmanifest
+                  Phone Home Screen Icon
                 </span>
               </div>
 
@@ -469,18 +457,7 @@ export default function BrandOnboardingPage() {
                 <div className="h-14 w-14 rounded-2xl bg-slate-200/80" />
               </div>
 
-              {/* Live Storefront Mini Preview */}
-              <div
-                className="mt-4 rounded-2xl bg-white p-4 border border-slate-200 shadow-sm"
-                style={
-                  {
-                    "--brand-primary": theme.primary,
-                    "--brand-accent": theme.accent,
-                    "--brand-surface": theme.surface,
-                    "--brand-text": theme.text,
-                  } as React.CSSProperties
-                }
-              >
+              <div className="mt-4 rounded-2xl bg-white p-4 border border-slate-200 shadow-sm">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -492,7 +469,7 @@ export default function BrandOnboardingPage() {
                     <div>
                       <div
                         className="text-xs font-extrabold"
-                        style={{ color: "var(--brand-primary)" }}
+                        style={{ color: theme.primary }}
                       >
                         {businessName}
                       </div>
@@ -503,23 +480,22 @@ export default function BrandOnboardingPage() {
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                     <ShieldCheck className="h-3 w-3" />
-                    Escrow
+                    Verified
                   </span>
                 </div>
 
                 <div
                   className="rounded-xl p-3 mb-3"
-                  style={{ backgroundColor: "var(--brand-surface)" }}
+                  style={{ backgroundColor: theme.surface }}
                 >
                   <div
                     className="text-[11px] font-bold"
-                    style={{ color: "var(--brand-text)" }}
+                    style={{ color: theme.text }}
                   >
                     {tagline}
                   </div>
                   <div className="text-[10px] text-slate-500 mt-0.5">
-                    Template: {vertical.replace("_", " ").toUpperCase()} • Held
-                    until delivered.
+                    Scan. Track. Paid Instantly.
                   </div>
                 </div>
 
@@ -528,12 +504,12 @@ export default function BrandOnboardingPage() {
                   onClick={handleLaunchPwa}
                   className="w-full rounded-full py-2.5 text-xs font-extrabold shadow-md transition hover:brightness-105 flex items-center justify-center gap-2"
                   style={{
-                    backgroundColor: "var(--brand-accent)",
+                    backgroundColor: theme.accent,
                     color: "#FFFFFF",
                   }}
                 >
                   <Rocket className="h-4 w-4" />
-                  Approve &amp; Launch White-Label PWA
+                  Save &amp; Open My App
                 </button>
               </div>
             </div>

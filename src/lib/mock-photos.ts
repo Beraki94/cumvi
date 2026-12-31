@@ -35,8 +35,8 @@ export const MOCK_PACKING_PHOTOS = {
       <rect x="415" y="115" width="120" height="180" rx="12" fill="#CBD5E1"/>
       <rect x="430" y="135" width="90" height="40" rx="8" fill="#10B981"/>
       <rect x="70" y="295" width="500" height="65" rx="16" fill="#0F172A" fill-opacity="0.88"/>
-      <text x="95" y="325" font-family="system-ui, sans-serif" font-weight="700" font-size="18" fill="#FFFFFF">OPEN-BAG PROOF • 12x Ankara &amp; Lace Bundles</text>
-      <text x="95" y="348" font-family="monospace" font-size="14" fill="#FF5A1F">QR BAG: BAG-BL-3104 • SEALED BY MAMA CHIKA</text>
+      <text x="95" y="325" font-family="system-ui, sans-serif" font-weight="700" font-size="18" fill="#FFFFFF">OPEN-BAG PHOTO • 12x Ankara &amp; Lace Bundles</text>
+      <text x="95" y="348" font-family="monospace" font-size="14" fill="#FF5A1F">BAG: BAG-BL-3104 • PACKED BY MAMA CHIKA</text>
     </svg>
   `),
   autoSpares: svgDataUri(`
@@ -50,8 +50,8 @@ export const MOCK_PACKING_PHOTOS = {
       <rect x="305" y="205" width="230" height="72" rx="12" fill="#E2E8F0"/>
       <text x="325" y="248" font-family="system-ui, sans-serif" font-weight="800" font-size="20" fill="#0F172A">ALTERNATOR BELT</text>
       <rect x="65" y="295" width="510" height="65" rx="16" fill="#020617" fill-opacity="0.9"/>
-      <text x="90" y="325" font-family="system-ui, sans-serif" font-weight="700" font-size="18" fill="#FFFFFF">OPEN-BAG PROOF • Toyota Camry 2018 Spares</text>
-      <text x="90" y="348" font-family="monospace" font-size="14" fill="#38BDF8">QR BAG: BAG-TF-8492 • ASPAMDA GATE 2</text>
+      <text x="90" y="325" font-family="system-ui, sans-serif" font-weight="700" font-size="18" fill="#FFFFFF">OPEN-BAG PHOTO • Toyota Camry 2018 Spares</text>
+      <text x="90" y="348" font-family="monospace" font-size="14" fill="#38BDF8">BAG: BAG-TF-8492 • ASPAMDA GATE 2</text>
     </svg>
   `),
   phoneAccessories: svgDataUri(`
@@ -62,7 +62,7 @@ export const MOCK_PACKING_PHOTOS = {
       <rect x="260" y="105" width="120" height="150" rx="14" fill="#FF5A1F"/>
       <rect x="405" y="105" width="120" height="150" rx="14" fill="#334155"/>
       <text x="115" y="302" font-family="system-ui, sans-serif" font-weight="800" font-size="20" fill="#0F172A">20x Fast-Charge Powerbanks (20,000mAh)</text>
-      <text x="115" y="328" font-family="monospace" font-size="14" fill="#EA580C">QR BAG: BAG-IK-2041 • PRE-SEAL VERIFIED</text>
+      <text x="115" y="328" font-family="monospace" font-size="14" fill="#EA580C">BAG: BAG-IK-2041 • PACKED BEFORE SEALING</text>
     </svg>
   `),
 };

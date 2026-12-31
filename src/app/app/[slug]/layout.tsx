@@ -12,7 +12,7 @@ export async function generateMetadata({
 
   return {
     title,
-    description: tenant?.tagline ?? "Held until delivered.",
+    description: tenant?.tagline ?? "Scan. Track. Paid Instantly.",
     manifest: `/app/${slug}/manifest.webmanifest`,
     appleWebApp: {
       capable: true,
