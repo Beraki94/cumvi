@@ -1,7 +1,9 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
+import { RouteLoader } from "@/components/RouteLoader";
+import { SplashScreen } from "@/components/SplashScreen";
 import { CumviProvider } from "@/lib/cumvi-store";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -47,7 +49,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakarta.variable} ${schibstedGrotesk.variable} dark h-full antialiased`}
     >
       <body className="min-h-full bg-[#F1F5F9] dark:bg-[#070B14] text-[#0F172A] dark:text-white font-sans selection:bg-[#FF5A1F] selection:text-white transition-colors duration-200">
-        <CumviProvider>{children}</CumviProvider>
+        <CumviProvider>
+          <Suspense fallback={null}>
+            <RouteLoader />
+            <SplashScreen />
+          </Suspense>
+          {children}
+        </CumviProvider>
       </body>
     </html>
   );

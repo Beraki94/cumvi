@@ -2,12 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  CheckCircle2,
-  MessageCircle,
-  Play,
-  ShoppingBag,
-} from "lucide-react";
+import { CheckCircle2, MessageCircle, Play, ShoppingBag } from "lucide-react";
 import { useCumvi } from "@/lib/cumvi-store";
 import { formatNgn } from "@/lib/mock-data";
 import { MOCK_PACKING_PHOTOS } from "@/lib/mock-photos";
@@ -45,7 +40,8 @@ export function MarketMerchantStorefront({ tenant }: { tenant: Tenant }) {
   const handlePayNow = () => {
     const picked = items.filter((i) => selectedIds.includes(i.id));
     const chosen = picked.length ? picked : items.slice(0, 1);
-    const total = chosen.reduce((sum, i) => sum + i.wholesalePriceNgn, 0) || 48500;
+    const total =
+      chosen.reduce((sum, i) => sum + i.wholesalePriceNgn, 0) || 48500;
     const summary = chosen.map((i) => i.title).join(", ");
     const code = `CMV-ST-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -94,35 +90,35 @@ export function MarketMerchantStorefront({ tenant }: { tenant: Tenant }) {
 
   return (
     <div className="space-y-4 pb-24">
-      {/* Category Filter Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        {(["All", "New Arrivals", "Video/Photo", "Batch Order"] as CatalogTab[]).map(
-          (tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                activeTab === tab
-                  ? "text-white shadow-sm"
-                  : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20"
-              }`}
-              style={
-                activeTab === tab
-                  ? { backgroundColor: "var(--brand-primary)" }
-                  : undefined
-              }
-            >
-              {tab}
-            </button>
-          )
-        )}
+      {/* Clean Filter Tabs */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {(
+          ["All", "New Arrivals", "Video/Photo", "Batch Order"] as CatalogTab[]
+        ).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              activeTab === tab
+                ? "text-white"
+                : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
+            }`}
+            style={
+              activeTab === tab
+                ? { backgroundColor: "var(--brand-primary)" }
+                : undefined
+            }
+          >
+            {tab}
+          </button>
+        ))}
       </div>
 
-      {/* Clean 2-Column Product Grid */}
+      {/* 2-Column Product Grid */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-2xl bg-[#F1F5F9] dark:bg-white/5 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-          No products in this category yet.
+        <div className="rounded-2xl bg-[#F8FAFC] dark:bg-white/5 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          No products in this tab yet.
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3">
@@ -131,62 +127,52 @@ export function MarketMerchantStorefront({ tenant }: { tenant: Tenant }) {
             return (
               <div
                 key={item.id}
-                className={`rounded-2xl border overflow-hidden bg-white dark:bg-white/5 flex flex-col justify-between transition ${
-                  selected
-                    ? "border-[#FF5A1F] ring-2 ring-[#FF5A1F]/25"
-                    : "border-slate-200 dark:border-white/10"
+                className={`rounded-2xl overflow-hidden bg-[#F8FAFC] dark:bg-[#161F33] flex flex-col justify-between transition ${
+                  selected ? "ring-2 ring-[#FF5A1F]" : ""
                 }`}
               >
-                <div className="relative bg-slate-50 dark:bg-white/10">
+                <div className="relative bg-slate-100 dark:bg-white/5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.imageUrl}
                     alt={item.title}
-                    className="w-full h-28 object-cover"
+                    className="w-full h-32 object-cover"
                   />
                   {item.hasVideo && (
-                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white">
+                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-white">
                       <Play className="h-2.5 w-2.5 fill-white" />
                       Video
                     </span>
                   )}
-                  <span className="absolute bottom-2 right-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-[#0F172A]">
-                    Min {item.moq}
-                  </span>
                 </div>
 
-                <div className="p-2.5 space-y-1.5 flex-1 flex flex-col justify-between">
+                <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="text-xs font-bold text-[#0F172A] dark:text-white line-clamp-2 leading-snug">
+                    <div className="text-[13px] font-semibold line-clamp-2 leading-snug">
                       {item.title}
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      {item.stockLabel}
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Min {item.moq} {item.unitLabel}
                     </div>
                   </div>
 
-                  <div className="pt-1 flex items-center justify-between gap-1">
-                    <div>
-                      <div
-                        className="text-sm font-extrabold"
-                        style={{ color: "var(--brand-accent)" }}
-                      >
-                        {formatNgn(item.wholesalePriceNgn)}
-                      </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                        /{item.unitLabel}
-                      </div>
+                  <div className="flex items-center justify-between gap-1 pt-1">
+                    <div
+                      className="text-[14px] font-bold tabular-nums"
+                      style={{ color: "var(--brand-accent)" }}
+                    >
+                      {formatNgn(item.wholesalePriceNgn)}
                     </div>
                     <button
                       type="button"
                       onClick={() => toggleItem(item.id)}
-                      className={`rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition ${
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
                         selected
                           ? "bg-[#FF5A1F] text-[#0F172A]"
-                          : "bg-slate-100 dark:bg-white/10 text-[#0F172A] dark:text-white hover:bg-slate-200 dark:hover:bg-white/20"
+                          : "bg-white dark:bg-white/10 text-[#0F172A] dark:text-white"
                       }`}
                     >
-                      {selected ? "Selected" : "+ Add"}
+                      {selected ? "Added" : "Add"}
                     </button>
                   </div>
                 </div>
@@ -197,20 +183,18 @@ export function MarketMerchantStorefront({ tenant }: { tenant: Tenant }) {
       )}
 
       {whatsappSent && (
-        <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-          <span>
-            WhatsApp chat opened with {tenant.name} ({tenant.marketLocation}).
-          </span>
+          <span>WhatsApp chat opened with {tenant.name}.</span>
         </div>
       )}
 
-      {/* Persistent Buyer Bar: Order on WhatsApp | Pay Now */}
+      {/* Persistent Buyer Action Bar */}
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-t border-slate-200 dark:border-white/10 px-4 py-3 flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => setWhatsappSent(true)}
-          className="flex-1 rounded-full bg-emerald-600 hover:bg-emerald-700 py-2.5 px-3 text-xs font-extrabold text-white flex items-center justify-center gap-1.5 transition"
+          className="flex-1 rounded-full bg-emerald-600 hover:bg-emerald-700 py-3 px-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition"
         >
           <MessageCircle className="h-4 w-4" />
           Order on WhatsApp
@@ -218,7 +202,7 @@ export function MarketMerchantStorefront({ tenant }: { tenant: Tenant }) {
         <button
           type="button"
           onClick={handlePayNow}
-          className="flex-1 rounded-full py-2.5 px-3 text-xs font-extrabold text-white flex items-center justify-center gap-1.5 shadow transition hover:brightness-110"
+          className="flex-1 rounded-full py-3 px-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-sm transition hover:brightness-110"
           style={{ backgroundColor: "var(--brand-accent)" }}
         >
           <ShoppingBag className="h-4 w-4" />

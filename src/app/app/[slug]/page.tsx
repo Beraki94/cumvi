@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Bookmark, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Bookmark, Loader2, ShieldCheck } from "lucide-react";
 import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { LogisticsStorefront } from "@/components/storefronts/LogisticsStorefront";
 import { MarketMerchantStorefront } from "@/components/storefronts/MarketMerchantStorefront";
@@ -151,8 +151,9 @@ export default function TenantStorefrontPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[calc(100dvh-3rem)] bg-[#0F172A] text-white flex items-center justify-center text-xs font-semibold">
-          Loading...
+        <div className="min-h-dvh bg-[#0F172A] text-white flex flex-col items-center justify-center gap-3 text-xs font-medium">
+          <Loader2 className="h-6 w-6 animate-spin text-[#FF5A1F]" />
+          <span>Opening business app...</span>
         </div>
       }
     >

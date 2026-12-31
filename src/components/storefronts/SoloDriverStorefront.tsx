@@ -2,13 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertTriangle,
-  Bike,
-  CheckCircle2,
-  ShieldCheck,
-  UserCheck,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, ShieldCheck } from "lucide-react";
 import { useCumvi } from "@/lib/cumvi-store";
 import { formatNgn } from "@/lib/mock-data";
 import { MOCK_PACKING_PHOTOS } from "@/lib/mock-photos";
@@ -87,96 +81,67 @@ export function SoloDriverStorefront({ tenant }: { tenant: Tenant }) {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl p-4 border bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-400/25">
-        <div className="flex items-center gap-2 mb-2.5">
-          <ShieldCheck className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
-          <span className="text-xs font-extrabold text-[#0F172A] dark:text-white">
-            Verified Solo Driver
+    <div className="space-y-5">
+      {/* Verification Summary */}
+      <div className="rounded-2xl bg-[#F8FAFC] dark:bg-[#161F33] p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-2 text-sm font-bold">
+            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+            Verified Solo Rider
+          </span>
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {verification.completedDeliveries}/
+            {verification.capThresholdDeliveries} trips
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 text-[11px]">
-          <div className="rounded-xl bg-white/80 dark:bg-white/10 p-2 flex items-center gap-1.5">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-            <span className="font-semibold text-[#0F172A] dark:text-white">
-              NIN Checked
-            </span>
-          </div>
-          <div className="rounded-xl bg-white/80 dark:bg-white/10 p-2 flex items-center gap-1.5">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-            <span className="font-semibold text-[#0F172A] dark:text-white">
-              License
-            </span>
-          </div>
-          <div className="rounded-xl bg-white/80 dark:bg-white/10 p-2 flex items-center gap-1.5">
-            <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
-            <span className="font-semibold text-[#0F172A] dark:text-white">
-              2 Guarantors
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-2xl bg-[#F1F5F9] dark:bg-white/5 border border-slate-200 dark:border-white/10 p-4 space-y-2">
-        <div className="flex items-center justify-between text-xs font-extrabold text-[#0F172A] dark:text-white">
-          <span>Verified Trips Completed</span>
-          <span className="text-[#FF5A1F]">
-            {verification.completedDeliveries} /{" "}
-            {verification.capThresholdDeliveries}
+        <div className="flex flex-wrap gap-3 text-xs text-slate-600 dark:text-slate-300">
+          <span className="inline-flex items-center gap-1">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> NIN
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> License
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> 2
+            Guarantors
           </span>
         </div>
-        <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-          <div
-            className="h-full rounded-full bg-[#FF5A1F]"
-            style={{
-              width: `${Math.min(
-                100,
-                (verification.completedDeliveries /
-                  verification.capThresholdDeliveries) *
-                  100
-              )}%`,
-            }}
-          />
-        </div>
-        <p className="text-[11px] text-slate-600 dark:text-slate-300">
-          For buyer safety, new solo drivers carry goods up to{" "}
-          <strong>{formatNgn(verification.capNgn)}</strong> for their first 25
-          deliveries.
+
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Carries goods up to <strong>{formatNgn(verification.capNgn)}</strong>{" "}
+          until 25 completed trips.
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 p-4 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-extrabold text-[#0F172A] dark:text-white">
-          <Bike className="h-4 w-4 text-[#FF5A1F]" />
-          Book {tenant.name}
-        </div>
+      {/* Booking Form */}
+      <div className="rounded-2xl bg-[#F8FAFC] dark:bg-[#161F33] p-4 space-y-3">
+        <div className="text-sm font-bold">Book {tenant.name}</div>
         <input
           type="text"
           value={dropoff}
           onChange={(e) => setDropoff(e.target.value)}
           placeholder="Delivery area"
-          className="w-full rounded-xl bg-slate-50 dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
+          className="w-full rounded-xl bg-white dark:bg-black/25 px-3.5 py-2.5 text-[13px] focus:outline-none"
         />
         <div>
-          <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-            Package Value (₦)
+          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+            Package value (₦)
           </label>
           <input
             type="number"
             value={itemValue}
             onChange={(e) => setItemValue(e.target.value)}
-            className="w-full rounded-xl bg-slate-50 dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs font-bold text-[#0F172A] dark:text-white"
+            className="w-full rounded-xl bg-white dark:bg-black/25 px-3.5 py-2.5 text-[13px] font-bold focus:outline-none"
           />
         </div>
 
         {exceedsCap && (
-          <div className="rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-400/30 p-2.5 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2">
+          <div className="rounded-xl bg-amber-50 dark:bg-amber-500/15 p-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <span>
               Maximum package value for this driver is{" "}
-              {formatNgn(verification.capNgn)} until 25 deliveries are
-              completed.
+              {formatNgn(verification.capNgn)}.
             </span>
           </div>
         )}
@@ -185,12 +150,12 @@ export function SoloDriverStorefront({ tenant }: { tenant: Tenant }) {
           type="button"
           disabled={exceedsCap}
           onClick={handleBookDriver}
-          className="w-full rounded-full py-3 text-xs font-extrabold text-white transition disabled:opacity-40 disabled:cursor-not-allowed"
+          className="w-full rounded-full py-3.5 text-sm font-bold text-white transition disabled:opacity-40 disabled:cursor-not-allowed"
           style={{ backgroundColor: "var(--brand-accent)" }}
         >
           {exceedsCap
             ? `Limit: ${formatNgn(verification.capNgn)} max`
-            : `Book ${tenant.name} (₦2,500 Delivery)`}
+            : `Book ${tenant.name} · ₦2,500`}
         </button>
       </div>
     </div>

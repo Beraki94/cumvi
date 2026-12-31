@@ -3,13 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  CheckCircle2,
-  Clock,
-  Flame,
-  QrCode,
-  Truck,
-} from "lucide-react";
+import { CheckCircle2, Clock, QrCode, Truck } from "lucide-react";
 import { QrScannerModal } from "@/components/QrScannerModal";
 import { useCumvi } from "@/lib/cumvi-store";
 import { formatNgn } from "@/lib/mock-data";
@@ -93,114 +87,97 @@ export function LogisticsStorefront({ tenant }: { tenant: Tenant }) {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Live Riders Indicator */}
-      <div className="flex items-center justify-between rounded-2xl bg-[#F1F5F9] dark:bg-white/5 px-3.5 py-2.5 border border-slate-200 dark:border-white/10">
-        <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-          <span className="text-xs font-bold text-[#0F172A] dark:text-white">
-            {tenant.onlineRiders ?? 12} Riders Available
-          </span>
-        </div>
-        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-          Pay on Delivery Ready
+    <div className="space-y-6">
+      {/* Availability Strip */}
+      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span className="inline-flex items-center gap-2 font-semibold text-[#0F172A] dark:text-white">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          {tenant.onlineRiders ?? 12} riders nearby
         </span>
+        <span>Same-day Lagos delivery</span>
       </div>
 
-      {/* Main Actions: Book a Pickup vs Track a Package */}
+      {/* Primary Actions */}
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => setBookingOpen((v) => !v)}
-          className="rounded-2xl p-4 text-left text-white shadow-md transition hover:brightness-110 flex flex-col justify-between min-h-[112px]"
+          className="rounded-2xl p-4 text-left text-white shadow-sm transition hover:brightness-110 flex flex-col justify-between min-h-[104px]"
           style={{ backgroundColor: "var(--brand-primary)" }}
         >
-          <div className="h-9 w-9 rounded-xl bg-white/15 flex items-center justify-center">
-            <Truck className="h-5 w-5" />
-          </div>
+          <Truck className="h-5 w-5 opacity-90" />
           <div>
-            <div className="text-sm font-extrabold leading-tight">
-              Book a Pickup
-            </div>
-            <div className="text-[11px] text-white/80 mt-0.5">
-              Fast rider dispatch
-            </div>
+            <div className="text-[15px] font-bold">Book a Pickup</div>
+            <div className="text-xs text-white/75 mt-0.5">Send a package</div>
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => setScannerOpen(true)}
-          className="rounded-2xl p-4 text-left border border-slate-200 dark:border-white/10 bg-[#F1F5F9] dark:bg-white/5 hover:bg-slate-200/70 dark:hover:bg-white/10 transition flex flex-col justify-between min-h-[112px]"
+          className="rounded-2xl p-4 text-left bg-[#F8FAFC] dark:bg-[#161F33] hover:bg-slate-100 dark:hover:bg-white/10 transition flex flex-col justify-between min-h-[104px]"
         >
-          <div
-            className="h-9 w-9 rounded-xl flex items-center justify-center text-white"
-            style={{ backgroundColor: "var(--brand-accent)" }}
-          >
-            <QrCode className="h-5 w-5" />
-          </div>
+          <QrCode
+            className="h-5 w-5"
+            style={{ color: "var(--brand-accent)" }}
+          />
           <div>
-            <div className="text-sm font-extrabold text-[#0F172A] dark:text-white leading-tight">
-              Scan &amp; Track
-            </div>
-            <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-              Check package or pay
+            <div className="text-[15px] font-bold">Scan &amp; Track</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Track or pay
             </div>
           </div>
         </button>
       </div>
 
-      {/* Quick Booking Form */}
       {bookingOpen && (
         <form
           onSubmit={handleBookPickup}
-          className="rounded-2xl border border-slate-200 dark:border-white/15 bg-[#F1F5F9] dark:bg-white/5 p-4 space-y-3"
+          className="rounded-2xl bg-[#F8FAFC] dark:bg-[#161F33] p-4 space-y-3"
         >
-          <div className="text-xs font-extrabold">
-            Book {tenant.name} Pickup
-          </div>
+          <div className="text-sm font-bold">Pickup details</div>
           <input
             type="text"
             value={pickupAddress}
             onChange={(e) => setPickupAddress(e.target.value)}
-            placeholder="Pickup shop / address"
-            className="w-full rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
+            placeholder="Pickup shop or address"
+            className="w-full rounded-xl bg-white dark:bg-black/25 px-3.5 py-2.5 text-[13px] focus:outline-none"
           />
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <input
               type="text"
               value={receiverName}
               onChange={(e) => setReceiverName(e.target.value)}
               placeholder="Receiver name"
-              className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
+              className="rounded-xl bg-white dark:bg-black/25 px-3.5 py-2.5 text-[13px] focus:outline-none"
             />
             <input
               type="text"
               value={receiverPhone}
               onChange={(e) => setReceiverPhone(e.target.value)}
               placeholder="Receiver phone"
-              className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
+              className="rounded-xl bg-white dark:bg-black/25 px-3.5 py-2.5 text-[13px] focus:outline-none"
             />
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <input
               type="text"
               value={itemSummary}
               onChange={(e) => setItemSummary(e.target.value)}
-              placeholder="What are you sending?"
-              className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
+              placeholder="What's inside?"
+              className="rounded-xl bg-white dark:bg-black/25 px-3.5 py-2.5 text-[13px] focus:outline-none"
             />
             <input
               type="number"
               value={podAmount}
               onChange={(e) => setPodAmount(e.target.value)}
               placeholder="Item price (₦)"
-              className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs font-bold"
+              className="rounded-xl bg-white dark:bg-black/25 px-3.5 py-2.5 text-[13px] font-bold focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="w-full rounded-full py-3 text-xs font-extrabold text-white shadow transition hover:brightness-110 flex items-center justify-center gap-1.5"
+            className="w-full rounded-full py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-110 flex items-center justify-center gap-1.5"
             style={{ backgroundColor: "var(--brand-accent)" }}
           >
             <CheckCircle2 className="h-4 w-4" />
@@ -210,27 +187,24 @@ export function LogisticsStorefront({ tenant }: { tenant: Tenant }) {
         </form>
       )}
 
-      {/* Zone Prices */}
-      <section className="space-y-2.5">
+      {/* Clean Zone Rate List */}
+      <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Delivery Prices by Zone
-          </h2>
+          <h2 className="text-[15px] font-bold">Delivery prices</h2>
           <button
             type="button"
             onClick={() => setUrgentDelivery((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold border transition ${
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
               urgentDelivery
-                ? "bg-[#FF5A1F] text-[#0F172A] border-[#FF5A1F]"
-                : "bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/15"
+                ? "bg-[#FF5A1F] text-[#0F172A]"
+                : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
             }`}
           >
-            <Flame className="h-3.5 w-3.5" />
-            {urgentDelivery ? "Express ON" : "Express"}
+            {urgentDelivery ? "Express on" : "Standard"}
           </button>
         </div>
 
-        <div className="space-y-2">
+        <div className="rounded-2xl bg-[#F8FAFC] dark:bg-[#161F33] divide-y divide-slate-200/70 dark:divide-white/8 overflow-hidden">
           {zones.map((zone) => {
             const fee = getZonePrice(zone);
             const active = selectedZone?.id === zone.id;
@@ -242,26 +216,23 @@ export function LogisticsStorefront({ tenant }: { tenant: Tenant }) {
                   setSelectedZone(zone);
                   setBookingOpen(true);
                 }}
-                className={`w-full rounded-2xl p-3.5 border text-left transition flex items-center justify-between ${
+                className={`w-full px-4 py-3.5 text-left transition flex items-center justify-between ${
                   active
-                    ? "border-[#FF5A1F] bg-[#F1F5F9] dark:bg-white/10"
-                    : "border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.03] hover:bg-slate-50 dark:hover:bg-white/10"
+                    ? "bg-slate-100 dark:bg-white/10"
+                    : "hover:bg-slate-100/60 dark:hover:bg-white/5"
                 }`}
               >
                 <div>
-                  <div className="text-xs font-extrabold text-[#0F172A] dark:text-white">
+                  <div className="text-[14px] font-semibold">
                     {zone.from} → {zone.to}
                   </div>
-                  <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center gap-1.5 mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     <Clock className="h-3 w-3" /> ~{zone.etaMinutes} mins
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-extrabold text-[#0F172A] dark:text-[#FF5A1F]">
+                  <div className="text-[14px] font-bold tabular-nums">
                     {formatNgn(fee)}
-                  </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                    Tap to book
                   </div>
                 </div>
               </button>
@@ -270,12 +241,12 @@ export function LogisticsStorefront({ tenant }: { tenant: Tenant }) {
         </div>
       </section>
 
-      <div className="pt-2 text-center">
+      <div className="pt-1 text-center">
         <Link
           href="/track/CMV-TF-8492"
-          className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#FF5A1F]"
+          className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-[#FF5A1F]"
         >
-          Already have a package code? Track it here →
+          Already have a package code? Track here →
         </Link>
       </div>
 

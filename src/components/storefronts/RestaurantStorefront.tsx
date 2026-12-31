@@ -8,9 +8,6 @@ import {
   MapPin,
   Minus,
   Plus,
-  ShoppingBag,
-  Sparkles,
-  Truck,
   Users,
 } from "lucide-react";
 import { useCumvi } from "@/lib/cumvi-store";
@@ -109,122 +106,69 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
 
   return (
     <div className="space-y-4 pb-24">
-      <div className="rounded-2xl bg-[#F1F5F9] dark:bg-white/5 border border-slate-200 dark:border-white/10 px-3.5 py-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs font-extrabold text-[#0F172A] dark:text-white">
-          <MapPin className="h-4 w-4 text-[#FF5A1F]" />
-          <span>{tenant.distanceLabel ?? "124m away"}</span>
-        </div>
-        <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-          Open Now
+      {/* Distance & Pickup/Delivery Switch */}
+      <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+        <span className="inline-flex items-center gap-1.5 font-semibold">
+          <MapPin className="h-3.5 w-3.5 text-[#FF5A1F]" />
+          {tenant.distanceLabel ?? "124m away"}
+        </span>
+        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+          Open now
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F1F5F9] dark:bg-white/10 p-1">
         <button
           type="button"
           onClick={() => setOrderMode("pickup")}
-          className={`rounded-2xl p-3.5 text-left border transition ${
+          className={`rounded-xl py-2.5 text-xs font-bold transition ${
             orderMode === "pickup"
-              ? "text-white shadow-md border-transparent"
-              : "bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-[#0F172A] dark:text-white"
+              ? "bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white shadow-sm"
+              : "text-slate-500 dark:text-slate-400"
           }`}
-          style={
-            orderMode === "pickup"
-              ? { backgroundColor: "var(--brand-primary)" }
-              : undefined
-          }
         >
-          <ShoppingBag className="h-5 w-5 mb-1.5" />
-          <div className="text-xs font-extrabold">Skip-the-Line Pickup</div>
-          <div
-            className={`text-[10px] mt-0.5 ${
-              orderMode === "pickup"
-                ? "text-white/80"
-                : "text-slate-500 dark:text-slate-400"
-            }`}
-          >
-            Ready in 8 mins • Free
-          </div>
+          Skip-the-Line Pickup
         </button>
-
         <button
           type="button"
           onClick={() => setOrderMode("delivery")}
-          className={`rounded-2xl p-3.5 text-left border transition ${
+          className={`rounded-xl py-2.5 text-xs font-bold transition ${
             orderMode === "delivery"
-              ? "text-white shadow-md border-transparent"
-              : "bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-[#0F172A] dark:text-white"
+              ? "bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white shadow-sm"
+              : "text-slate-500 dark:text-slate-400"
           }`}
-          style={
-            orderMode === "delivery"
-              ? { backgroundColor: "var(--brand-accent)" }
-              : undefined
-          }
         >
-          <Truck className="h-5 w-5 mb-1.5" />
-          <div className="text-xs font-extrabold">Shop Delivery</div>
-          <div
-            className={`text-[10px] mt-0.5 ${
-              orderMode === "delivery"
-                ? "text-white/85"
-                : "text-slate-500 dark:text-slate-400"
-            }`}
-          >
-            Market runner • ₦1,200
-          </div>
+          Shop Delivery (₦1,200)
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      {/* Group Order + Points Row */}
+      <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#F8FAFC] dark:bg-[#161F33] px-3.5 py-2.5">
         <button
           type="button"
           onClick={() => setGroupOrderOpen((v) => !v)}
-          className="rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-400/25 px-3 py-2 flex items-center justify-between text-left"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A] dark:text-white hover:text-[#FF5A1F]"
         >
-          <div className="flex items-center gap-1.5">
-            <Users className="h-4 w-4 text-amber-700 dark:text-amber-400" />
-            <span className="text-[11px] font-extrabold text-amber-950 dark:text-amber-200">
-              Group Order
-            </span>
-          </div>
-          <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300">
-            Invite
-          </span>
+          <Users className="h-4 w-4 text-[#FF5A1F]" />
+          <span>Group Order</span>
         </button>
 
-        <div className="rounded-xl bg-[#F1F5F9] dark:bg-white/5 border border-slate-200 dark:border-white/10 px-3 py-2 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <Coins className="h-4 w-4 text-[#FF5A1F]" />
-            <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-white">
-              {tenant.loyaltyCoins ?? 180} Points
-            </span>
-          </div>
-          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-            Free Drink @ 250
-          </span>
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <Coins className="h-4 w-4 text-amber-500" />
+          <span>{tenant.loyaltyCoins ?? 180} pts</span>
         </div>
       </div>
 
       {groupOrderOpen && (
-        <div className="rounded-2xl bg-[#0F172A] text-white p-3.5 text-xs flex items-center justify-between gap-2">
-          <div>
-            <div className="font-bold flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[#FF5A1F]" />
-              Share this link with friends to order together
-            </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">
-              cumvi.com/app/{tenant.slug}?group=882
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 text-emerald-300 px-2.5 py-1 text-[10px] font-bold">
-            <CheckCircle2 className="h-3 w-3" />
-            Ready
-          </span>
+        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-200 flex items-center justify-between">
+          <span>Share link: cumvi.com/app/{tenant.slug}?group=882</span>
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
         </div>
       )}
 
-      <div className="grid grid-cols-12 gap-2.5 items-start">
-        <aside className="col-span-4 sticky top-14 rounded-2xl bg-[#F1F5F9] dark:bg-white/5 p-1.5 space-y-1 border border-slate-200 dark:border-white/10">
+      {/* Clean Left Sidebar + Right Food Menu */}
+      <div className="grid grid-cols-12 gap-3 items-start">
+        <aside className="col-span-4 sticky top-14 rounded-2xl bg-[#F8FAFC] dark:bg-[#161F33] p-1.5 space-y-1">
           {categories.map((cat) => {
             const active = cat.id === activeCategory?.id;
             return (
@@ -232,14 +176,11 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCatId(cat.id)}
-                className={`w-full rounded-xl px-2.5 py-2.5 text-left text-[11px] font-bold transition ${
+                className={`w-full rounded-xl px-2.5 py-2.5 text-left text-xs font-semibold transition ${
                   active
-                    ? "bg-white dark:bg-white/15 text-[#0F172A] dark:text-white shadow-sm border-l-4"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10"
+                    ? "bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white shadow-sm"
+                    : "text-slate-500 dark:text-slate-400"
                 }`}
-                style={
-                  active ? { borderLeftColor: "var(--brand-accent)" } : undefined
-                }
               >
                 {cat.name}
               </button>
@@ -253,23 +194,23 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
             return (
               <div
                 key={item.id}
-                className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 p-2.5 flex gap-2.5 items-center"
+                className="rounded-2xl bg-[#F8FAFC] dark:bg-[#161F33] p-3 flex gap-3 items-center"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.imageUrl}
                   alt={item.name}
-                  className="h-16 w-16 rounded-xl object-cover shrink-0 bg-slate-100"
+                  className="h-16 w-16 rounded-xl object-cover shrink-0 bg-white dark:bg-white/10"
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-extrabold text-[#0F172A] dark:text-white truncate">
+                  <div className="text-[13px] font-bold truncate">
                     {item.name}
                   </div>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">
                     {item.description}
                   </p>
-                  <div className="mt-1.5 flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-[#0F172A] dark:text-[#FF5A1F]">
+                  <div className="mt-2 flex items-center justify-between">
+                    <span className="text-[13px] font-bold tabular-nums">
                       {formatNgn(item.priceNgn)}
                     </span>
 
@@ -288,11 +229,11 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
                         <button
                           type="button"
                           onClick={() => updateQty(item.id, -1)}
-                          className="h-6 w-6 rounded-full bg-slate-100 dark:bg-white/10 text-[#0F172A] dark:text-white flex items-center justify-center"
+                          className="h-6 w-6 rounded-full bg-white dark:bg-white/15 flex items-center justify-center"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
-                        <span className="text-xs font-extrabold text-[#0F172A] dark:text-white w-4 text-center">
+                        <span className="text-xs font-bold w-4 text-center">
                           {qty}
                         </span>
                         <button
@@ -314,19 +255,19 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
       </div>
 
       {cartSummary.count > 0 && (
-        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-[#0F172A] text-white px-4 py-3 flex items-center justify-between border-t border-white/10 shadow-2xl">
+        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-[#0F172A] text-white px-5 py-3.5 flex items-center justify-between shadow-2xl">
           <div>
-            <div className="text-xs font-extrabold">
-              {cartSummary.count} items • {formatNgn(cartSummary.total)}
+            <div className="text-sm font-bold tabular-nums">
+              {cartSummary.count} items · {formatNgn(cartSummary.total)}
             </div>
-            <div className="text-[10px] text-slate-400">
-              Instant payment on delivery or pickup
+            <div className="text-[11px] text-slate-400">
+              Instant pay on delivery or pickup
             </div>
           </div>
           <button
             type="button"
             onClick={handleCheckout}
-            className="rounded-full bg-[#FF5A1F] px-5 py-2.5 text-xs font-extrabold text-[#0F172A] hover:brightness-110 transition"
+            className="rounded-full bg-[#FF5A1F] px-5 py-2.5 text-xs font-bold text-[#0F172A] hover:brightness-110 transition"
           >
             Order Now
           </button>

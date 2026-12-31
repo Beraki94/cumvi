@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   KeyRound,
+  Loader2,
   MapPin,
   Phone,
   QrCode,
@@ -390,8 +391,9 @@ export default function BuyerTrackPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[calc(100dvh-3rem)] bg-[#0F172A] text-white flex items-center justify-center text-xs font-semibold">
-          Loading tracking details...
+        <div className="min-h-dvh bg-[#0F172A] text-white flex flex-col items-center justify-center gap-3 text-xs font-medium">
+          <Loader2 className="h-6 w-6 animate-spin text-[#FF5A1F]" />
+          <span>Loading package...</span>
         </div>
       }
     >
