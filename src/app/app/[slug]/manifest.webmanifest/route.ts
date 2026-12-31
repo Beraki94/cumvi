@@ -9,7 +9,7 @@ export async function GET(
   const tenant = resolveTenantByHostOrSlug(INITIAL_TENANTS, slug);
 
   const name = tenant ? tenant.name : slug.replace(/-/g, " ");
-  const primary = tenant?.theme.primary ?? "#0F172A";
+  const primary = tenant?.theme.primary ?? "#12162A";
   const tagline = tenant?.tagline ?? "Scan. Track. Paid Instantly.";
 
   return Response.json(
@@ -27,7 +27,7 @@ export async function GET(
       icons: [
         {
           src: "/brand/cumvi-icon.png",
-          sizes: "1024x1024",
+          sizes: "512x512",
           type: "image/png",
           purpose: "any maskable",
         },

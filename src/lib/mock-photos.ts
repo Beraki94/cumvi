@@ -22,47 +22,47 @@ export const MOCK_PACKING_PHOTOS = {
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
       <defs>
         <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#1E293B"/>
-          <stop offset="100%" stop-color="#0F172A"/>
+          <stop offset="0%" stop-color="#2C3354"/>
+          <stop offset="100%" stop-color="#12162A"/>
         </linearGradient>
       </defs>
       <rect width="640" height="420" fill="url(#bg1)"/>
-      <rect x="70" y="70" width="500" height="290" rx="22" fill="#334155" stroke="#94A3B8" stroke-width="4" stroke-dasharray="10 8"/>
-      <rect x="105" y="105" width="140" height="190" rx="12" fill="#F8FAFC"/>
-      <rect x="120" y="122" width="110" height="24" rx="6" fill="#FF5A1F"/>
-      <rect x="260" y="110" width="140" height="185" rx="12" fill="#E2E8F0"/>
-      <rect x="275" y="130" width="110" height="22" rx="6" fill="#0F172A"/>
-      <rect x="415" y="115" width="120" height="180" rx="12" fill="#CBD5E1"/>
-      <rect x="430" y="135" width="90" height="40" rx="8" fill="#10B981"/>
-      <rect x="70" y="295" width="500" height="65" rx="16" fill="#0F172A" fill-opacity="0.88"/>
+      <rect x="70" y="70" width="500" height="290" rx="22" fill="#434B6E" stroke="#D5D9E8" stroke-width="4" stroke-dasharray="10 8"/>
+      <rect x="105" y="105" width="140" height="190" rx="12" fill="#EEF0F6"/>
+      <rect x="120" y="122" width="110" height="24" rx="6" fill="#F26522"/>
+      <rect x="260" y="110" width="140" height="185" rx="12" fill="#D5D9E8"/>
+      <rect x="275" y="130" width="110" height="22" rx="6" fill="#12162A"/>
+      <rect x="415" y="115" width="120" height="180" rx="12" fill="#9AA2C0"/>
+      <rect x="430" y="135" width="90" height="40" rx="8" fill="#12805C"/>
+      <rect x="70" y="295" width="500" height="65" rx="16" fill="#12162A" fill-opacity="0.9"/>
       <text x="95" y="325" font-family="system-ui, sans-serif" font-weight="700" font-size="18" fill="#FFFFFF">OPEN-BAG PHOTO • 12x Ankara &amp; Lace Bundles</text>
-      <text x="95" y="348" font-family="monospace" font-size="14" fill="#FF5A1F">BAG: BAG-BL-3104 • PACKED BY MAMA CHIKA</text>
+      <text x="95" y="348" font-family="monospace" font-size="14" fill="#F26522">BAG: BAG-BL-3104 • PACKED BY MAMA CHIKA</text>
     </svg>
   `),
   autoSpares: svgDataUri(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
-      <rect width="640" height="420" fill="#0F172A"/>
-      <rect x="65" y="65" width="510" height="295" rx="22" fill="#1E293B" stroke="#FF5A1F" stroke-width="3"/>
-      <circle cx="195" cy="195" r="68" fill="#334155" stroke="#E2E8F0" stroke-width="10"/>
-      <circle cx="195" cy="195" r="22" fill="#FF5A1F"/>
-      <rect x="305" y="115" width="230" height="72" rx="12" fill="#F1F5F9"/>
-      <text x="325" y="158" font-family="system-ui, sans-serif" font-weight="800" font-size="20" fill="#0F172A">BRAKE PADS x4</text>
-      <rect x="305" y="205" width="230" height="72" rx="12" fill="#E2E8F0"/>
-      <text x="325" y="248" font-family="system-ui, sans-serif" font-weight="800" font-size="20" fill="#0F172A">ALTERNATOR BELT</text>
-      <rect x="65" y="295" width="510" height="65" rx="16" fill="#020617" fill-opacity="0.9"/>
+      <rect width="640" height="420" fill="#12162A"/>
+      <rect x="65" y="65" width="510" height="295" rx="22" fill="#2C3354" stroke="#F26522" stroke-width="3"/>
+      <circle cx="195" cy="195" r="68" fill="#434B6E" stroke="#D5D9E8" stroke-width="10"/>
+      <circle cx="195" cy="195" r="22" fill="#F26522"/>
+      <rect x="305" y="115" width="230" height="72" rx="12" fill="#EEF0F6"/>
+      <text x="325" y="158" font-family="system-ui, sans-serif" font-weight="800" font-size="20" fill="#12162A">BRAKE PADS x4</text>
+      <rect x="305" y="205" width="230" height="72" rx="12" fill="#D5D9E8"/>
+      <text x="325" y="248" font-family="system-ui, sans-serif" font-weight="800" font-size="20" fill="#12162A">ALTERNATOR BELT</text>
+      <rect x="65" y="295" width="510" height="65" rx="16" fill="#12162A" fill-opacity="0.92"/>
       <text x="90" y="325" font-family="system-ui, sans-serif" font-weight="700" font-size="18" fill="#FFFFFF">OPEN-BAG PHOTO • Toyota Camry 2018 Spares</text>
-      <text x="90" y="348" font-family="monospace" font-size="14" fill="#38BDF8">BAG: BAG-TF-8492 • ASPAMDA GATE 2</text>
+      <text x="90" y="348" font-family="monospace" font-size="14" fill="#F26522">BAG: BAG-408 • TRADE FAIR PLAZA B</text>
     </svg>
   `),
   phoneAccessories: svgDataUri(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
-      <rect width="640" height="420" fill="#172554"/>
-      <rect x="80" y="70" width="480" height="285" rx="22" fill="#F8FAFC"/>
-      <rect x="115" y="105" width="120" height="150" rx="14" fill="#0F172A"/>
-      <rect x="260" y="105" width="120" height="150" rx="14" fill="#FF5A1F"/>
-      <rect x="405" y="105" width="120" height="150" rx="14" fill="#334155"/>
-      <text x="115" y="302" font-family="system-ui, sans-serif" font-weight="800" font-size="20" fill="#0F172A">20x Fast-Charge Powerbanks (20,000mAh)</text>
-      <text x="115" y="328" font-family="monospace" font-size="14" fill="#EA580C">BAG: BAG-IK-2041 • PACKED BEFORE SEALING</text>
+      <rect width="640" height="420" fill="#2C3354"/>
+      <rect x="80" y="70" width="480" height="285" rx="22" fill="#EEF0F6"/>
+      <rect x="115" y="105" width="120" height="150" rx="14" fill="#12162A"/>
+      <rect x="260" y="105" width="120" height="150" rx="14" fill="#F26522"/>
+      <rect x="405" y="105" width="120" height="150" rx="14" fill="#434B6E"/>
+      <text x="115" y="302" font-family="system-ui, sans-serif" font-weight="800" font-size="20" fill="#12162A">20x Fast-Charge Powerbanks (20,000mAh)</text>
+      <text x="115" y="328" font-family="monospace" font-size="14" fill="#F26522">BAG: BAG-IK-2041 • PACKED BEFORE SEALING</text>
     </svg>
   `),
 };

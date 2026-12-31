@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     return Response.json(
       {
         id: `/app/${tenant.slug}`,
-        name: `${tenant.name} — Powered by Cumvi`,
+        name: `${tenant.name} — Cumvi`,
         short_name: tenant.name.slice(0, 14),
         description: tenant.tagline,
         start_url: slugParam ? `/app/${tenant.slug}` : "/",
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
         icons: [
           {
             src: "/brand/cumvi-icon.png",
-            sizes: "1024x1024",
+            sizes: "512x512",
             type: "image/png",
             purpose: "any maskable",
           },
@@ -44,19 +44,19 @@ export async function GET(request: NextRequest) {
     {
       id: "/",
       name: "Cumvi — Scan. Track. Paid Instantly.",
-      short_name: "cumvi",
+      short_name: "Cumvi",
       description:
-        "Safe market dispatch, QR package tracking, and instant Pay-on-Delivery split.",
+        "Safe market dispatch, QR parcel tracking, and instant Pay-on-Delivery split.",
       start_url: "/",
       scope: "/",
       display: "standalone",
-      background_color: "#0F172A",
-      theme_color: "#0F172A",
+      background_color: "#12162A",
+      theme_color: "#12162A",
       orientation: "portrait",
       icons: [
         {
           src: "/brand/cumvi-icon.png",
-          sizes: "1024x1024",
+          sizes: "512x512",
           type: "image/png",
           purpose: "any maskable",
         },

@@ -2,22 +2,55 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --cumvi-obsidian: #0F172A;
-  --cumvi-white: #FFFFFF;
-  --cumvi-slate: #F1F5F9;
-  --cumvi-tangerine: #FF5A1F;
-  --brand-primary: #0F172A;
-  --brand-accent: #FF5A1F;
-  --brand-surface: #F1F5F9;
-  --brand-text: #0F172A;
+  /* Brand System v2 — Midnight, Cumvi Orange, Green, Amber */
+  --midnight-50: #EEF0F6;
+  --midnight-100: #D5D9E8;
+  --midnight-300: #9AA2C0;
+  --midnight-500: #5C6588;
+  --midnight-600: #434B6E;
+  --midnight-700: #2C3354;
+  --midnight-900: #12162A;
+
+  --cumvi-orange-50: #FEF1EC;
+  --cumvi-orange-100: #FCDDD1;
+  --cumvi-orange-300: #F5A283;
+  --cumvi-orange-500: #F26522;
+  --cumvi-orange-600: #B84418;
+  --cumvi-orange-700: #973613;
+  --cumvi-orange-900: #5A200B;
+
+  --cumvi-green-50: #E7F6F5;
+  --cumvi-green-100: #C9E9DC;
+  --cumvi-green-300: #6CC4C3;
+  --cumvi-green-500: #12805C;
+  --cumvi-green-700: #0A585A;
+  --cumvi-green-900: #053334;
+
+  --cumvi-amber-50: #FEF7E4;
+  --cumvi-amber-100: #FDEBB8;
+  --cumvi-amber-300: #F8D06A;
+  --cumvi-amber-500: #F5B82E;
+  --cumvi-amber-600: #8F6508;
+
+  --brand-primary: #12162A;
+  --brand-accent: #F26522;
+  --brand-surface: #EEF0F6;
+  --brand-text: #12162A;
 }
 
 @theme inline {
-  --color-obsidian: var(--cumvi-obsidian);
-  --color-tangerine: var(--cumvi-tangerine);
-  --color-soft-slate: var(--cumvi-slate);
-  --font-sans: var(--font-jakarta), var(--font-schibsted), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-schibsted), var(--font-jakarta), system-ui, sans-serif;
+  --color-midnight: var(--midnight-900);
+  --color-midnight-50: var(--midnight-50);
+  --color-midnight-100: var(--midnight-100);
+  --color-midnight-300: var(--midnight-300);
+  --color-midnight-500: var(--midnight-500);
+  --color-midnight-600: var(--midnight-600);
+  --color-midnight-700: var(--midnight-700);
+  --color-cumvi-orange: var(--cumvi-orange-500);
+  --color-cumvi-green: var(--cumvi-green-500);
+  --color-cumvi-amber: var(--cumvi-amber-500);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
 }
 
 * {
@@ -29,7 +62,10 @@ body {
   overflow-x: hidden;
 }
 
-/* Subtle custom scrollbar for mobile drawers */
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

@@ -109,7 +109,7 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
       {/* Distance & Pickup/Delivery Switch */}
       <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
         <span className="inline-flex items-center gap-1.5 font-semibold">
-          <MapPin className="h-3.5 w-3.5 text-[#FF5A1F]" />
+          <MapPin className="h-3.5 w-3.5 text-[#F26522]" />
           {tenant.distanceLabel ?? "124m away"}
         </span>
         <span className="font-semibold text-emerald-600 dark:text-emerald-400">
@@ -117,14 +117,14 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F1F5F9] dark:bg-white/10 p-1">
+      <div className="grid grid-cols-2 gap-1.5 rounded-[12px] bg-[#EEF0F6] dark:bg-white/10 p-1">
         <button
           type="button"
           onClick={() => setOrderMode("pickup")}
-          className={`rounded-xl py-2.5 text-xs font-bold transition ${
+          className={`rounded-[10px] py-2.5 text-xs font-bold transition ${
             orderMode === "pickup"
-              ? "bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white shadow-sm"
-              : "text-slate-500 dark:text-slate-400"
+              ? "bg-white dark:bg-[#12162A] text-[#12162A] dark:text-white shadow-sm"
+              : "text-[#5C6588] dark:text-[#9AA2C0]"
           }`}
         >
           Skip-the-Line Pickup
@@ -132,10 +132,10 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
         <button
           type="button"
           onClick={() => setOrderMode("delivery")}
-          className={`rounded-xl py-2.5 text-xs font-bold transition ${
+          className={`rounded-[10px] py-2.5 text-xs font-bold transition ${
             orderMode === "delivery"
-              ? "bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white shadow-sm"
-              : "text-slate-500 dark:text-slate-400"
+              ? "bg-white dark:bg-[#12162A] text-[#12162A] dark:text-white shadow-sm"
+              : "text-[#5C6588] dark:text-[#9AA2C0]"
           }`}
         >
           Shop Delivery (₦1,200)
@@ -147,9 +147,9 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
         <button
           type="button"
           onClick={() => setGroupOrderOpen((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A] dark:text-white hover:text-[#FF5A1F]"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#12162A] dark:text-white hover:text-[#F26522]"
         >
-          <Users className="h-4 w-4 text-[#FF5A1F]" />
+          <Users className="h-4 w-4 text-[#F26522]" />
           <span>Group Order</span>
         </button>
 
@@ -178,8 +178,8 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
                 onClick={() => setActiveCatId(cat.id)}
                 className={`w-full rounded-xl px-2.5 py-2.5 text-left text-xs font-semibold transition ${
                   active
-                    ? "bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white shadow-sm"
-                    : "text-slate-500 dark:text-slate-400"
+                    ? "bg-white dark:bg-[#12162A] text-[#12162A] dark:text-white shadow-sm"
+                    : "text-[#5C6588] dark:text-[#9AA2C0]"
                 }`}
               >
                 {cat.name}
@@ -255,19 +255,19 @@ export function RestaurantStorefront({ tenant }: { tenant: Tenant }) {
       </div>
 
       {cartSummary.count > 0 && (
-        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-[#0F172A] text-white px-5 py-3.5 flex items-center justify-between shadow-2xl">
+        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-[#12162A] text-white px-5 py-3.5 flex items-center justify-between shadow-2xl">
           <div>
             <div className="text-sm font-bold tabular-nums">
               {cartSummary.count} items · {formatNgn(cartSummary.total)}
             </div>
-            <div className="text-[11px] text-slate-400">
+            <div className="text-[11px] text-[#9AA2C0]">
               Instant pay on delivery or pickup
             </div>
           </div>
           <button
             type="button"
             onClick={handleCheckout}
-            className="rounded-full bg-[#FF5A1F] px-5 py-2.5 text-xs font-bold text-[#0F172A] hover:brightness-110 transition"
+            className="min-h-[44px] rounded-[12px] bg-[#F26522] px-5 text-xs font-bold text-[#12162A] hover:brightness-105 transition"
           >
             Order Now
           </button>

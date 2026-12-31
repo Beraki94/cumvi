@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { CumviLogo } from "@/components/CumviLogo";
 import { useCumvi } from "@/lib/cumvi-store";
 import { resolveTenantByHostOrSlug } from "@/lib/mock-data";
 
@@ -20,7 +21,6 @@ export function SplashScreen() {
   const [fading, setFading] = useState(false);
   const lastShownMiniApp = useRef<string | null>(tenantSlug);
 
-  // Trigger a fresh splash whenever the user opens a different mini-app (/app/[slug])
   useEffect(() => {
     if (!tenantSlug) {
       lastShownMiniApp.current = null;
@@ -36,7 +36,6 @@ export function SplashScreen() {
     }
   }, [tenantSlug]);
 
-  // Whenever visible is true, ALWAYS guarantee fade + hide timers run
   useEffect(() => {
     if (!visible) return;
     const showMs = tenantSlug ? 650 : 850;
@@ -64,11 +63,11 @@ export function SplashScreen() {
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") dismissNow();
       }}
-      aria-label="Opening app"
+      aria-label="Opening Cumvi"
       style={
         tenant
           ? { backgroundColor: tenant.theme.primary }
-          : { backgroundColor: "#0F172A" }
+          : { backgroundColor: "#12162A" }
       }
       className={`fixed inset-0 z-[100] flex flex-col items-center justify-between px-6 py-14 text-white transition-opacity duration-300 cursor-pointer select-none ${
         fading ? "opacity-0 pointer-events-none" : "opacity-100"
@@ -96,36 +95,26 @@ export function SplashScreen() {
           </>
         ) : (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/cumvi-logo-dark.png"
-              alt="cumvi"
-              className="h-10 w-auto object-contain"
-            />
-            <p className="mt-3 text-[13px] font-medium text-slate-300">
+            <CumviLogo variant="dark" height={40} />
+            <p className="mt-3 text-sm font-medium text-[#D5D9E8]">
               Scan. Track. Paid Instantly.
             </p>
           </>
         )}
 
-        <div className="mt-8 flex items-center gap-2 text-xs text-white/70">
+        <div className="mt-8 flex items-center gap-2">
           <Loader2
-            className="h-5 w-5 animate-spin"
-            style={{ color: tenant ? "#FFFFFF" : "#FF5A1F" }}
+            className="h-5 w-5 animate-spin stroke-[2]"
+            style={{ color: tenant ? "#FFFFFF" : "#F26522" }}
           />
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-1.5 text-[11px] text-white/50">
+      <div className="flex flex-col items-center gap-1.5 text-[11px] text-white/60">
         {tenant && (
           <div className="flex items-center gap-1.5">
             <span>Powered by</span>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/cumvi-logo-dark.png"
-              alt="cumvi"
-              className="h-3.5 w-auto object-contain opacity-80"
-            />
+            <CumviLogo variant="dark" height={16} />
           </div>
         )}
       </div>

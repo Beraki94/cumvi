@@ -18,23 +18,14 @@ import {
   User,
   X,
 } from "lucide-react";
+import { CumviLogo } from "@/components/CumviLogo";
 import { QrScannerModal } from "@/components/QrScannerModal";
 import { RoleLoginModal } from "@/components/RoleLoginModal";
+import { StatusPill } from "@/components/StatusPill";
 import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { useCumvi } from "@/lib/cumvi-store";
 import { formatNgn, searchPublicTenants } from "@/lib/mock-data";
-import type { Tenant, WaybillStatus } from "@/lib/types";
-
-const ORDER_STATUS_META: Record<
-  WaybillStatus,
-  { label: string; dotClass: string }
-> = {
-  pending_pickup: { label: "Waiting pickup", dotClass: "bg-amber-400" },
-  with_porter: { label: "With porter", dotClass: "bg-sky-400" },
-  in_transit: { label: "In transit", dotClass: "bg-[#FF5A1F]" },
-  arrived: { label: "Arrived", dotClass: "bg-emerald-500" },
-  delivered: { label: "Delivered", dotClass: "bg-emerald-500" },
-};
+import type { Tenant } from "@/lib/types";
 
 function MiniAppCircle({
   tenant,
@@ -60,12 +51,12 @@ function MiniAppCircle({
           }}
           className={`absolute -top-1 right-1 z-10 h-6 w-6 rounded-full border flex items-center justify-center shadow transition ${
             isSaved
-              ? "bg-[#FF5A1F] border-[#0F172A] text-[#0F172A]"
-              : "bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-white/20 text-slate-700 dark:text-slate-300"
+              ? "bg-[#F26522] border-[#12162A] text-[#12162A]"
+              : "bg-[#EEF0F6] dark:bg-[#2C3354] border-[#D5D9E8] dark:border-[#434B6E] text-[#434B6E] dark:text-[#D5D9E8]"
           }`}
           title={isSaved ? "Unpin" : "Pin"}
         >
-          <Pin className="h-3 w-3" />
+          <Pin className="h-3 w-3" strokeWidth={2} />
         </button>
       )}
       <button
@@ -82,14 +73,14 @@ function MiniAppCircle({
         />
         {tenant.vertical_type === "market_merchant" && (
           <span
-            className="absolute bottom-0 right-0 h-5 w-5 rounded-full bg-amber-400 text-[#0F172A] border-2 border-white dark:border-[#181B29] flex items-center justify-center"
+            className="absolute bottom-0 right-0 h-5 w-5 rounded-full bg-[#F5B82E] text-[#12162A] border-2 border-white dark:border-[#12162A] flex items-center justify-center"
             title="Private Store"
           >
-            <Lock className="h-2.5 w-2.5" />
+            <Lock className="h-2.5 w-2.5" strokeWidth={2} />
           </span>
         )}
       </button>
-      <span className="mt-2 line-clamp-1 text-[12px] font-medium text-[#0F172A] dark:text-slate-200 max-w-[76px]">
+      <span className="mt-2 line-clamp-1 text-xs font-medium text-[#12162A] dark:text-[#EEF0F6] max-w-[76px]">
         {tenant.name}
       </span>
     </div>
@@ -195,32 +186,26 @@ export default function CumviHomePage() {
 
   return (
     <div
-      className="min-h-dvh bg-[#EEF2F6] dark:bg-[#070B14] text-[#0F172A] dark:text-white flex justify-center"
+      className="min-h-dvh bg-[#EEF0F6] dark:bg-[#0A0D1A] text-[#12162A] dark:text-white flex justify-center"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <div className="relative w-full max-w-md min-h-dvh bg-white dark:bg-[#0F172A] flex flex-col pb-24 sm:shadow-xl sm:border-x border-slate-200/80 dark:border-white/10">
-        {/* Clean Single Top Header */}
-        <header className="sticky top-0 z-20 px-5 pt-3.5 pb-3 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
+      <div className="relative w-full max-w-md min-h-dvh bg-white dark:bg-[#12162A] flex flex-col pb-24 sm:shadow-xl sm:border-x border-[#D5D9E8] dark:border-[#2C3354]">
+        {/* Single Header */}
+        <header className="sticky top-0 z-20 px-4 pt-3.5 pb-3 bg-white/95 dark:bg-[#12162A]/95 backdrop-blur-md border-b border-[#EEF0F6] dark:border-[#2C3354]">
           <div className="flex items-center justify-between gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                uiMode === "dark"
-                  ? "/brand/cumvi-logo-dark.png"
-                  : "/brand/cumvi-logo-light.png"
-              }
-              alt="cumvi"
-              className="h-6 w-auto object-contain"
+            <CumviLogo
+              variant={uiMode === "dark" ? "dark" : "light"}
+              height={26}
             />
 
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 px-3.5 py-1.5 text-xs font-semibold transition"
+              className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#EEF0F6] dark:bg-[#2C3354] hover:bg-[#D5D9E8] dark:hover:bg-[#434B6E] px-3.5 h-10 text-xs font-bold transition"
             >
-              <span>Mini Apps</span>
-              <ChevronDown className="h-3.5 w-3.5 text-slate-500 dark:text-slate-300" />
+              <span>Recent</span>
+              <ChevronDown className="h-3.5 w-3.5 text-[#5C6588] dark:text-[#D5D9E8]" strokeWidth={2} />
             </button>
 
             <div className="flex items-center gap-2">
@@ -228,10 +213,10 @@ export default function CumviHomePage() {
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 transition"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] border border-[#D5D9E8] dark:border-[#2C3354] bg-[#EEF0F6] dark:bg-[#2C3354]/60 hover:bg-[#D5D9E8] dark:hover:bg-[#2C3354] transition"
                 aria-label="Account"
               >
-                <User className="h-4 w-4" />
+                <User className="h-4 w-4" strokeWidth={2} />
               </button>
             </div>
           </div>
@@ -239,91 +224,80 @@ export default function CumviHomePage() {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="mt-2.5 w-full flex items-center justify-center gap-1.5 text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition"
+            className="mt-2.5 w-full flex items-center justify-center gap-1.5 text-xs text-[#5C6588] dark:text-[#9AA2C0] hover:text-[#F26522] transition"
           >
-            <span className="h-1 w-7 rounded-full bg-slate-200 dark:bg-white/20 inline-block" />
-            <span>Pull down for recent spots</span>
+            <span className="h-1 w-7 rounded-full bg-[#D5D9E8] dark:bg-[#434B6E] inline-block" />
+            <span>Pull down for recent mini-apps</span>
           </button>
         </header>
 
-        {/* Main Content — Clean Brand-Sheet Inspired Layout */}
-        <main className="px-5 pt-2 space-y-7">
-          {/* Orders Section */}
+        {/* Main Content (Spacing: 4, 8, 12, 16, 24) */}
+        <main className="px-4 pt-6 space-y-6">
+          {/* Orders */}
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h1 className="text-lg font-bold tracking-tight">Orders</h1>
-              <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                <MapPin className="h-3.5 w-3.5 text-[#FF5A1F]" />
+              <h1 className="text-[20px] font-bold tracking-tight">Orders</h1>
+              <span className="inline-flex items-center gap-1 text-xs text-[#5C6588] dark:text-[#9AA2C0]">
+                <MapPin className="h-3.5 w-3.5 text-[#F26522]" strokeWidth={2} />
                 Trade Fair, Lagos
               </span>
             </div>
 
-            <div className="rounded-2xl bg-[#F8FAFC] dark:bg-[#161F33] divide-y divide-slate-200/70 dark:divide-white/8 overflow-hidden">
-              {waybills.map((w) => {
-                const statusInfo = ORDER_STATUS_META[w.status];
-                return (
-                  <Link
-                    key={w.code}
-                    href={`/track/${w.code}`}
-                    className="flex items-center justify-between px-4 py-3.5 hover:bg-slate-100/70 dark:hover:bg-white/5 transition"
-                  >
-                    <div className="min-w-0 pr-3">
-                      <div className="text-[14px] font-bold truncate">
-                        {w.sellerName}
-                      </div>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
-                        <span
-                          className={`h-2 w-2 rounded-full shrink-0 ${statusInfo.dotClass}`}
-                        />
-                        <span className="truncate">
-                          {statusInfo.label} · {w.dropoffLocation}
-                        </span>
-                      </div>
+            <div className="space-y-2.5">
+              {waybills.map((w) => (
+                <Link
+                  key={w.code}
+                  href={`/track/${w.code}`}
+                  className="block rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] bg-white dark:bg-[#2C3354]/30 hover:border-[#F26522] p-4 transition"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-[15px] font-bold">
+                      Waybill #{w.code.replace("WB-", "")}
                     </div>
-                    <div className="text-right shrink-0">
-                      <div className="text-[14px] font-bold tabular-nums">
-                        {formatNgn(w.itemValueNgn + w.deliveryFeeNgn)}
-                      </div>
-                      <div className="text-[11px] text-slate-400">
-                        {w.code}
-                      </div>
+                    <div className="text-[15px] font-bold tabular-nums">
+                      {formatNgn(w.itemValueNgn + w.deliveryFeeNgn)}
                     </div>
-                  </Link>
-                );
-              })}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 mt-2">
+                    <div className="text-xs text-[#5C6588] dark:text-[#9AA2C0] truncate">
+                      {w.sellerName} · {w.dropoffLocation}
+                    </div>
+                    <StatusPill status={w.status} />
+                  </div>
+                </Link>
+              ))}
             </div>
 
+            {/* ONE Orange Button Per Screen with Midnight Navy Text */}
             <button
               type="button"
               onClick={() => setNewOrderOpen(true)}
-              className="w-full rounded-full bg-[#FF5A1F] hover:brightness-105 active:scale-[0.99] py-3.5 text-[15px] font-bold text-[#0F172A] shadow-sm transition"
+              className="w-full min-h-[48px] rounded-[12px] bg-[#F26522] hover:brightness-105 active:scale-[0.99] text-[15px] font-bold text-[#12162A] transition"
             >
               New order
             </button>
           </section>
 
           {/* Delivery Companies Near You */}
-          <section className="space-y-2.5">
+          <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-bold tracking-tight">
-                Delivery near you
-              </h2>
+              <h2 className="text-[16px] font-bold">Delivery near you</h2>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="text-xs font-semibold text-[#FF5A1F]"
+                className="text-xs font-semibold text-[#F26522]"
               >
-                All spots
+                See all
               </button>
             </div>
 
-            <div className="rounded-2xl bg-[#F8FAFC] dark:bg-[#161F33] divide-y divide-slate-200/70 dark:divide-white/8 overflow-hidden">
+            <div className="rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] bg-white dark:bg-[#2C3354]/30 divide-y divide-[#EEF0F6] dark:divide-[#2C3354] overflow-hidden">
               {nearbyLogistics.slice(0, 3).map((company) => (
                 <button
                   key={company.slug}
                   type="button"
                   onClick={() => openTenant(company.slug)}
-                  className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-100/70 dark:hover:bg-white/5 transition"
+                  className="w-full min-h-[56px] flex items-center justify-between px-4 py-3 text-left hover:bg-[#EEF0F6]/60 dark:hover:bg-[#2C3354]/60 transition"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
@@ -338,32 +312,30 @@ export default function CumviHomePage() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[14px] font-semibold truncate">
+                      <div className="text-sm font-bold truncate">
                         {company.name}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                      <div className="text-xs text-[#5C6588] dark:text-[#9AA2C0] truncate">
                         {company.distanceLabel ?? company.marketLocation}
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-[#5C6588] shrink-0" strokeWidth={2} />
                 </button>
               ))}
             </div>
           </section>
 
           {/* Food & Rewards */}
-          <section className="space-y-2.5">
-            <h2 className="text-[15px] font-bold tracking-tight">
-              Food &amp; rewards nearby
-            </h2>
+          <section className="space-y-3">
+            <h2 className="text-[16px] font-bold">Food &amp; rewards nearby</h2>
             <div className="grid grid-cols-2 gap-3">
               {loyaltySpots.slice(0, 2).map((spot) => (
                 <button
                   key={spot.slug}
                   type="button"
                   onClick={() => openTenant(spot.slug)}
-                  className="rounded-2xl bg-[#F8FAFC] dark:bg-[#161F33] hover:bg-slate-100 dark:hover:bg-white/10 p-3.5 text-left transition space-y-2.5"
+                  className="rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] bg-white dark:bg-[#2C3354]/30 hover:border-[#F26522] p-3.5 text-left transition space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
                     <div
@@ -377,15 +349,15 @@ export default function CumviHomePage() {
                         className="h-full w-full object-cover"
                       />
                     </div>
-                    <span className="text-xs font-semibold text-[#FF5A1F]">
+                    <span className="text-xs font-bold text-[#12805C] dark:text-[#6CC4C3]">
                       {spot.loyaltyCoins ?? 100} pts
                     </span>
                   </div>
                   <div>
-                    <div className="text-[13px] font-bold truncate">
+                    <div className="text-sm font-bold truncate">
                       {spot.name}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                    <div className="text-xs text-[#5C6588] dark:text-[#9AA2C0]">
                       {spot.distanceLabel ?? spot.marketLocation}
                     </div>
                   </div>
@@ -395,73 +367,71 @@ export default function CumviHomePage() {
           </section>
         </main>
 
-        {/* Clean Bottom Tab Bar */}
-        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 px-6 py-2.5">
+        {/* Bottom Navigation */}
+        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-white/95 dark:bg-[#12162A]/95 backdrop-blur-xl border-t border-[#D5D9E8] dark:border-[#2C3354] px-6 py-2.5">
           <div className="flex items-center justify-around">
             <button
               type="button"
               onClick={() => setScannerOpen(true)}
-              className="flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-[#FF5A1F] transition"
+              className="min-h-[44px] flex flex-col items-center justify-center gap-1 text-xs font-semibold text-[#434B6E] dark:text-[#D5D9E8] hover:text-[#F26522] transition"
             >
-              <QrCode className="h-5 w-5" />
-              <span>Scan QR</span>
+              <QrCode className="h-5 w-5" strokeWidth={2} />
+              <span>Scan</span>
             </button>
 
             <button
               type="button"
               onClick={() => setTrackOpen(true)}
-              className="flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-[#FF5A1F] transition"
+              className="min-h-[44px] flex flex-col items-center justify-center gap-1 text-xs font-semibold text-[#434B6E] dark:text-[#D5D9E8] hover:text-[#F26522] transition"
             >
-              <PackageSearch className="h-5 w-5" />
+              <PackageSearch className="h-5 w-5" strokeWidth={2} />
               <span>Track</span>
             </button>
 
             <button
               type="button"
               onClick={() => setLoginOpen(true)}
-              className="flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-[#FF5A1F] transition"
+              className="min-h-[44px] flex flex-col items-center justify-center gap-1 text-xs font-semibold text-[#434B6E] dark:text-[#D5D9E8] hover:text-[#F26522] transition"
             >
-              <User className="h-5 w-5" />
+              <User className="h-5 w-5" strokeWidth={2} />
               <span>Account</span>
             </button>
           </div>
         </nav>
 
-        {/* WECHAT-STYLE PULL-DOWN "RECENT" DRAWER */}
+        {/* WeChat-Style Pull-Down "Recent" Drawer */}
         {drawerOpen && (
-          <div className="fixed inset-0 z-40 flex justify-center bg-black/45 backdrop-blur-sm">
-            <div className="relative w-full max-w-md h-dvh bg-[#F8FAFC] dark:bg-[#181B29] text-[#0F172A] dark:text-white flex flex-col overflow-y-auto pb-24">
-              {/* Centered "Recent" Title */}
-              <div className="px-5 pt-4 pb-3 flex items-center justify-between">
+          <div className="fixed inset-0 z-40 flex justify-center bg-black/50 backdrop-blur-sm">
+            <div className="relative w-full max-w-md h-dvh bg-[#EEF0F6] dark:bg-[#12162A] text-[#12162A] dark:text-white flex flex-col overflow-y-auto pb-24">
+              <div className="px-4 pt-4 pb-3 flex items-center justify-between">
                 <ThemeToggleButton />
                 <h2 className="text-base font-bold">Recent</h2>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-200/80 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] bg-white dark:bg-[#2C3354]"
                   aria-label="Close Recent"
                 >
-                  <ChevronUp className="h-4 w-4" />
+                  <ChevronUp className="h-4 w-4" strokeWidth={2} />
                 </button>
               </div>
 
-              {/* Search Bar */}
-              <div className="px-5 mb-6">
+              <div className="px-4 mb-6">
                 <div className="relative">
-                  <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="h-4 w-4 text-[#5C6588] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={2} />
                   <input
                     ref={drawerSearchRef}
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search delivery companies"
-                    className="w-full rounded-xl bg-slate-200/75 dark:bg-white/10 px-10 py-2.5 text-[13px] text-[#0F172A] dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none"
+                    className="w-full min-h-[48px] rounded-[10px] bg-white dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] pl-10 pr-14 text-sm text-[#12162A] dark:text-white placeholder:text-[#5C6588] focus:outline-none focus:border-[#F26522]"
                   />
                   {query && (
                     <button
                       type="button"
                       onClick={() => setQuery("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500 dark:text-slate-300"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#5C6588] dark:text-[#D5D9E8]"
                     >
                       Clear
                     </button>
@@ -470,10 +440,10 @@ export default function CumviHomePage() {
               </div>
 
               {query.trim().length > 0 ? (
-                <div className="px-5 space-y-2.5 mb-6">
+                <div className="px-4 space-y-2.5 mb-6">
                   {searchedPrivateSeller && (
-                    <div className="rounded-xl bg-amber-50 dark:bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
-                      <Lock className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                    <div className="rounded-[16px] bg-[#FEF7E4] dark:bg-[#F5B82E]/15 px-3.5 py-2.5 text-xs text-[#3F2C03] dark:text-[#FDEBB8] flex items-start gap-2">
+                      <Lock className="h-4 w-4 shrink-0 mt-0.5 text-[#8F6508] dark:text-[#F5B82E]" strokeWidth={2} />
                       <span>
                         Market shops are private. Open their link or scan their
                         QR bag to add them here.
@@ -482,17 +452,17 @@ export default function CumviHomePage() {
                   )}
 
                   {publicSearchResults.length === 0 ? (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 py-6 text-center">
+                    <p className="text-xs text-[#5C6588] dark:text-[#9AA2C0] py-6 text-center">
                       No delivery companies found for &ldquo;{query}&rdquo;.
                     </p>
                   ) : (
-                    <div className="rounded-2xl bg-white dark:bg-white/5 divide-y divide-slate-100 dark:divide-white/8 overflow-hidden">
+                    <div className="rounded-[16px] bg-white dark:bg-[#2C3354]/40 border border-[#D5D9E8] dark:border-[#2C3354] divide-y divide-[#EEF0F6] dark:divide-[#2C3354] overflow-hidden">
                       {publicSearchResults.map((t) => (
                         <button
                           key={t.slug}
                           type="button"
                           onClick={() => openTenant(t.slug)}
-                          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/5"
+                          className="w-full min-h-[56px] flex items-center justify-between px-4 py-3 text-left hover:bg-[#EEF0F6]/50 dark:hover:bg-[#2C3354]/60"
                         >
                           <div className="flex items-center gap-3">
                             <div
@@ -507,35 +477,32 @@ export default function CumviHomePage() {
                               />
                             </div>
                             <div>
-                              <div className="text-sm font-semibold">
-                                {t.name}
-                              </div>
-                              <div className="text-xs text-slate-500 dark:text-slate-400">
+                              <div className="text-sm font-bold">{t.name}</div>
+                              <div className="text-xs text-[#5C6588] dark:text-[#9AA2C0]">
                                 {t.marketLocation}
                               </div>
                             </div>
                           </div>
-                          <ChevronRight className="h-4 w-4 text-slate-400" />
+                          <ChevronRight className="h-4 w-4 text-[#5C6588]" strokeWidth={2} />
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="px-5 space-y-7">
-                  {/* Recently Used Mini Apps */}
+                <div className="px-4 space-y-7">
                   <section>
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <h3 className="text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0]">
                         Recently Used Mini Apps
                       </h3>
                       <button
                         type="button"
                         onClick={() => setShowMoreRecent((v) => !v)}
-                        className="inline-flex items-center gap-0.5 text-xs text-slate-500 dark:text-slate-400 hover:text-[#FF5A1F]"
+                        className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0] hover:text-[#F26522]"
                       >
                         {showMoreRecent ? "Less" : "More"}
-                        <ChevronRight className="h-3.5 w-3.5" />
+                        <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} />
                       </button>
                     </div>
                     <div className="grid grid-cols-4 gap-x-2 gap-y-5">
@@ -555,27 +522,26 @@ export default function CumviHomePage() {
                     </div>
                   </section>
 
-                  {/* Commonly Used Mini Apps */}
                   <section>
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <h3 className="text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0]">
                         Commonly Used Mini Apps
                       </h3>
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
                           onClick={() => setManagePins((v) => !v)}
-                          className="text-xs text-slate-500 dark:text-slate-400 hover:text-[#FF5A1F]"
+                          className="text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0] hover:text-[#F26522]"
                         >
                           {managePins ? "Done" : "Pin"}
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowSavedOnly((v) => !v)}
-                          className="inline-flex items-center gap-0.5 text-xs text-slate-500 dark:text-slate-400 hover:text-[#FF5A1F]"
+                          className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0] hover:text-[#F26522]"
                         >
                           {showSavedOnly ? "All Spots" : "My Spots"}
-                          <ChevronRight className="h-3.5 w-3.5" />
+                          <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} />
                         </button>
                       </div>
                     </div>
@@ -596,8 +562,8 @@ export default function CumviHomePage() {
               )}
 
               {/* Bottom WeChat Peek Bar */}
-              <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-50 px-3 pb-3 pt-2">
-                <div className="rounded-2xl bg-white/95 dark:bg-white/15 backdrop-blur-xl border border-slate-200 dark:border-white/15 px-4 py-3 flex items-center justify-between shadow-2xl">
+              <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-50 px-4 pb-3 pt-2">
+                <div className="rounded-[16px] bg-white/95 dark:bg-[#2C3354]/95 backdrop-blur-xl border border-[#D5D9E8] dark:border-[#434B6E] px-4 py-3 flex items-center justify-between shadow-2xl">
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(false)}
@@ -605,14 +571,14 @@ export default function CumviHomePage() {
                   >
                     Cumvi ({waybills.length})
                   </button>
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => drawerSearchRef.current?.focus()}
-                      className="h-8 w-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center"
+                      className="h-9 w-9 rounded-[10px] hover:bg-[#EEF0F6] dark:hover:bg-white/10 flex items-center justify-center"
                       aria-label="Search"
                     >
-                      <Search className="h-4 w-4" />
+                      <Search className="h-4 w-4" strokeWidth={2} />
                     </button>
                     <button
                       type="button"
@@ -620,10 +586,10 @@ export default function CumviHomePage() {
                         setDrawerOpen(false);
                         setScannerOpen(true);
                       }}
-                      className="h-8 w-8 rounded-full border border-slate-300 dark:border-white/30 flex items-center justify-center"
+                      className="h-9 w-9 rounded-[10px] border border-[#D5D9E8] dark:border-white/25 flex items-center justify-center"
                       aria-label="Scan QR"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-4 w-4" strokeWidth={2} />
                     </button>
                   </div>
                 </div>
@@ -632,22 +598,22 @@ export default function CumviHomePage() {
           </div>
         )}
 
-        {/* New Order Sheet */}
+        {/* New Order Modal */}
         {newOrderOpen && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white p-5 shadow-2xl space-y-4">
+            <div className="w-full max-w-md rounded-t-[20px] sm:rounded-[16px] bg-white dark:bg-[#12162A] text-[#12162A] dark:text-white border border-[#D5D9E8] dark:border-[#2C3354] p-5 shadow-2xl space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold">New order</h3>
                 <button
                   type="button"
                   onClick={() => setNewOrderOpen(false)}
-                  className="h-8 w-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center"
+                  className="h-9 w-9 rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354] flex items-center justify-center"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" strokeWidth={2} />
                 </button>
               </div>
 
-              <div className="rounded-2xl bg-[#F8FAFC] dark:bg-white/5 divide-y divide-slate-200/70 dark:divide-white/8 overflow-hidden">
+              <div className="rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] divide-y divide-[#EEF0F6] dark:divide-[#2C3354] overflow-hidden">
                 {nearbyLogistics.slice(0, 3).map((c) => (
                   <button
                     key={c.slug}
@@ -656,7 +622,7 @@ export default function CumviHomePage() {
                       setNewOrderOpen(false);
                       openTenant(c.slug);
                     }}
-                    className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-100 dark:hover:bg-white/10"
+                    className="w-full min-h-[56px] flex items-center justify-between px-4 py-3 text-left hover:bg-[#EEF0F6]/60 dark:hover:bg-[#2C3354]/60"
                   >
                     <div className="flex items-center gap-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -666,13 +632,13 @@ export default function CumviHomePage() {
                         className="h-9 w-9 rounded-full object-cover"
                       />
                       <div>
-                        <div className="text-sm font-semibold">{c.name}</div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400">
+                        <div className="text-sm font-bold">{c.name}</div>
+                        <div className="text-xs text-[#5C6588] dark:text-[#9AA2C0]">
                           {c.marketLocation}
                         </div>
                       </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-[#5C6588]" strokeWidth={2} />
                   </button>
                 ))}
               </div>
@@ -684,17 +650,17 @@ export default function CumviHomePage() {
                     setNewOrderOpen(false);
                     setScannerOpen(true);
                   }}
-                  className="rounded-full bg-slate-100 dark:bg-white/10 py-3 text-xs font-bold flex items-center justify-center gap-1.5"
+                  className="min-h-[48px] rounded-[12px] bg-[#12162A] dark:bg-[#2C3354] text-white text-xs font-bold flex items-center justify-center gap-1.5"
                 >
-                  <QrCode className="h-4 w-4 text-[#FF5A1F]" />
+                  <QrCode className="h-4 w-4 text-[#F26522]" strokeWidth={2} />
                   Scan QR Bag
                 </button>
                 <Link
                   href="/seller"
                   onClick={() => setNewOrderOpen(false)}
-                  className="rounded-full bg-[#FF5A1F] text-[#0F172A] py-3 text-xs font-bold flex items-center justify-center gap-1.5"
+                  className="min-h-[48px] rounded-[12px] bg-[#F26522] text-[#12162A] text-xs font-bold flex items-center justify-center gap-1.5"
                 >
-                  <Package className="h-4 w-4" />
+                  <Package className="h-4 w-4" strokeWidth={2} />
                   Send as Seller
                 </Link>
               </div>
@@ -705,15 +671,15 @@ export default function CumviHomePage() {
         {/* Quick Track Modal */}
         {trackOpen && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white p-5 shadow-2xl space-y-4">
+            <div className="w-full max-w-md rounded-t-[20px] sm:rounded-[16px] bg-white dark:bg-[#12162A] text-[#12162A] dark:text-white border border-[#D5D9E8] dark:border-[#2C3354] p-5 shadow-2xl space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold">Track package</h3>
+                <h3 className="text-base font-bold">Track parcel</h3>
                 <button
                   type="button"
                   onClick={() => setTrackOpen(false)}
-                  className="h-8 w-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center"
+                  className="h-9 w-9 rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354] flex items-center justify-center"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" strokeWidth={2} />
                 </button>
               </div>
 
@@ -721,7 +687,7 @@ export default function CumviHomePage() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   const target =
-                    trackCode.trim() || waybills[0]?.code || "CMV-TF-8492";
+                    trackCode.trim() || waybills[0]?.code || "WB-408";
                   setTrackOpen(false);
                   router.push(`/track/${encodeURIComponent(target)}`);
                 }}
@@ -731,12 +697,12 @@ export default function CumviHomePage() {
                   type="text"
                   value={trackCode}
                   onChange={(e) => setTrackCode(e.target.value)}
-                  placeholder="Enter package code (e.g. CMV-TF-8492)"
-                  className="flex-1 rounded-xl bg-slate-100 dark:bg-white/10 px-3.5 py-2.5 text-xs font-mono focus:outline-none"
+                  placeholder="Enter waybill code (e.g. WB-408)"
+                  className="flex-1 min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3.5 text-sm font-mono focus:outline-none focus:border-[#F26522]"
                 />
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#FF5A1F] px-4 py-2.5 text-xs font-bold text-[#0F172A]"
+                  className="min-h-[48px] rounded-[12px] bg-[#F26522] px-5 text-sm font-bold text-[#12162A]"
                 >
                   Track
                 </button>

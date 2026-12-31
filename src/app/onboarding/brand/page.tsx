@@ -12,11 +12,11 @@ import {
   Smartphone,
   Upload,
 } from "lucide-react";
+import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import {
   buildAccessibleTheme,
   extractThemeFromImageUrl,
 } from "@/lib/color-extractor";
-import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { useCumvi } from "@/lib/cumvi-store";
 import { createLogoBadgeSvg } from "@/lib/mock-photos";
 import type { BrandTheme, Tenant, VerticalType } from "@/lib/types";
@@ -37,7 +37,7 @@ const SAMPLE_LOGOS: {
     market: "Trade Fair Complex, Lagos",
     tagline: "North-South Same-Day Delivery",
     customDomain: "kanoexpress.ng",
-    dataUrl: createLogoBadgeSvg("KE", "#1E293B", "#10B981"),
+    dataUrl: createLogoBadgeSvg("KE", "#12162A", "#12805C"),
   },
   {
     name: "Adaobi Wholesale Lace",
@@ -46,7 +46,7 @@ const SAMPLE_LOGOS: {
     market: "Balogun Market, Block C",
     tagline: "Wholesale Bridal & Ankara Store",
     customDomain: "",
-    dataUrl: createLogoBadgeSvg("AL", "#581C87", "#F59E0B"),
+    dataUrl: createLogoBadgeSvg("AL", "#2C3354", "#F5B82E"),
   },
   {
     name: "Mama Put & Zobo Spot",
@@ -55,7 +55,7 @@ const SAMPLE_LOGOS: {
     market: "Aspamda Food Court, Lagos",
     tagline: "Hot Jollof & Iced Ginger Zobo in 10 mins",
     customDomain: "mamaputzobo.com",
-    dataUrl: createLogoBadgeSvg("MZ", "#991B1B", "#FACC15"),
+    dataUrl: createLogoBadgeSvg("MZ", "#973613", "#F5B82E"),
   },
   {
     name: "Cumvi Hub Dispatch",
@@ -80,9 +80,9 @@ export default function BrandOnboardingPage() {
   const [tagline, setTagline] = useState("North-South Same-Day Delivery");
   const [logoUrl, setLogoUrl] = useState(SAMPLE_LOGOS[0].dataUrl);
 
-  const [palette, setPalette] = useState<string[]>(["#1E293B", "#10B981", "#F8FAFC"]);
+  const [palette, setPalette] = useState<string[]>(["#12162A", "#F26522", "#EEF0F6"]);
   const [theme, setTheme] = useState<BrandTheme>(() =>
-    buildAccessibleTheme("#1E293B", "#10B981")
+    buildAccessibleTheme("#12162A", "#F26522")
   );
   const [extracting, setExtracting] = useState(false);
 
@@ -109,9 +109,7 @@ export default function BrandOnboardingPage() {
     setExtracting(true);
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setLogoUrl(reader.result);
-      }
+      if (typeof reader.result === "string") setLogoUrl(reader.result);
     };
     reader.readAsDataURL(file);
   };
@@ -196,18 +194,18 @@ export default function BrandOnboardingPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#F1F5F9] dark:bg-[#0F172A] text-[#0F172A] dark:text-white">
-      <div className="mx-auto max-w-4xl px-4 py-5 pb-16">
+    <div className="min-h-dvh bg-[#EEF0F6] dark:bg-[#12162A] text-[#12162A] dark:text-white">
+      <div className="mx-auto max-w-[1200px] px-4 py-5 pb-16">
         <div className="flex items-center justify-between mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/15 border border-slate-200 dark:border-transparent px-3.5 py-2 text-xs font-semibold"
+            className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-white dark:bg-[#2C3354] border border-[#D5D9E8] dark:border-[#434B6E] px-3.5 text-xs font-bold"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
             Home
           </Link>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#FF5A1F]">
+            <span className="text-xs font-bold text-[#F26522]">
               Business Brand Setup
             </span>
             <ThemeToggleButton />
@@ -215,21 +213,20 @@ export default function BrandOnboardingPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Column */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="rounded-3xl bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 p-5 shadow-sm">
-              <h1 className="text-lg font-extrabold tracking-tight">
+            <div className="rounded-[16px] bg-white dark:bg-[#2C3354]/40 border border-[#D5D9E8] dark:border-[#2C3354] p-5">
+              <h1 className="text-xl font-bold tracking-tight">
                 1. Upload Your Logo &amp; Pick Colors
               </h1>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-sm text-[#5C6588] dark:text-[#9AA2C0] mt-1">
                 Upload your logo and Cumvi automatically picks matching colors
                 for your mobile store and home-screen icon.
               </p>
 
-              <label className="mt-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 dark:border-white/20 hover:border-[#FF5A1F] bg-slate-50 dark:bg-black/20 p-5 cursor-pointer transition">
-                <Upload className="h-6 w-6 text-[#FF5A1F] mb-2" />
-                <span className="text-xs font-bold">Upload Business Logo</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <label className="mt-4 flex flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-[#D5D9E8] dark:border-[#434B6E] hover:border-[#F26522] bg-[#EEF0F6]/50 dark:bg-[#12162A]/40 p-5 cursor-pointer transition">
+                <Upload className="h-6 w-6 text-[#F26522] mb-2" strokeWidth={2} />
+                <span className="text-sm font-bold">Upload Business Logo</span>
+                <span className="text-xs text-[#5C6588] dark:text-[#9AA2C0] mt-0.5">
                   PNG, JPG, or SVG
                 </span>
                 <input
@@ -241,7 +238,7 @@ export default function BrandOnboardingPage() {
               </label>
 
               <div className="mt-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                <p className="text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0] mb-2">
                   Or try a sample business
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -250,19 +247,19 @@ export default function BrandOnboardingPage() {
                       key={sample.slug}
                       type="button"
                       onClick={() => handleSamplePick(sample)}
-                      className={`flex items-center gap-2 rounded-xl border p-2 text-left transition ${
+                      className={`flex items-center gap-2 rounded-[12px] border p-2 text-left transition ${
                         slug === sample.slug
-                          ? "bg-[#FF5A1F]/10 dark:bg-white/15 border-[#FF5A1F]"
-                          : "bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10"
+                          ? "bg-[#FEF1EC] dark:bg-[#F26522]/15 border-[#F26522]"
+                          : "bg-[#EEF0F6]/60 dark:bg-[#2C3354]/40 border-[#D5D9E8] dark:border-[#2C3354]"
                       }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={sample.dataUrl}
                         alt={sample.name}
-                        className="h-7 w-7 rounded-lg object-cover shrink-0"
+                        className="h-7 w-7 rounded-[8px] object-cover shrink-0"
                       />
-                      <span className="text-[11px] font-semibold leading-tight line-clamp-2">
+                      <span className="text-xs font-semibold leading-tight line-clamp-2">
                         {sample.name}
                       </span>
                     </button>
@@ -270,16 +267,14 @@ export default function BrandOnboardingPage() {
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-slate-200 dark:border-white/10">
+              <div className="mt-5 pt-4 border-t border-[#EEF0F6] dark:border-[#2C3354]">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold flex items-center gap-1.5">
-                    <Palette className="h-4 w-4 text-[#FF5A1F]" />
-                    {extracting
-                      ? "Picking colors..."
-                      : "Your Brand Colors"}
+                  <span className="text-sm font-bold flex items-center gap-1.5">
+                    <Palette className="h-4 w-4 text-[#F26522]" strokeWidth={2} />
+                    {extracting ? "Picking colors..." : "Your Brand Colors"}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                    <CheckCircle2 className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#12805C] px-2.5 py-1 text-xs font-semibold text-white">
+                    <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2} />
                     Easy to Read
                   </span>
                 </div>
@@ -292,13 +287,13 @@ export default function BrandOnboardingPage() {
                       onClick={() =>
                         setTheme(buildAccessibleTheme(hex, theme.accent))
                       }
-                      className="flex-1 rounded-xl border border-slate-200 dark:border-white/15 p-1.5 bg-slate-50 dark:bg-black/25 hover:border-[#FF5A1F] transition"
+                      className="flex-1 rounded-[12px] border border-[#D5D9E8] dark:border-[#434B6E] p-1.5 bg-[#EEF0F6]/50 dark:bg-[#12162A]/40 hover:border-[#F26522] transition"
                     >
                       <div
-                        className="h-6 w-full rounded-lg"
+                        className="h-6 w-full rounded-[8px]"
                         style={{ backgroundColor: hex }}
                       />
-                      <span className="mt-1 block text-[10px] font-mono text-slate-600 dark:text-slate-300">
+                      <span className="mt-1 block text-[11px] font-mono text-[#5C6588] dark:text-[#D5D9E8]">
                         {hex}
                       </span>
                     </button>
@@ -306,10 +301,10 @@ export default function BrandOnboardingPage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="rounded-xl bg-slate-50 dark:bg-black/25 border border-slate-200 dark:border-white/10 p-2.5 flex items-center justify-between">
+                  <label className="rounded-[12px] bg-[#EEF0F6]/60 dark:bg-[#12162A]/40 border border-[#D5D9E8] dark:border-[#434B6E] p-2.5 flex items-center justify-between">
                     <div>
-                      <div className="text-[11px] font-bold">Main Color</div>
-                      <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                      <div className="text-xs font-bold">Main Color</div>
+                      <div className="text-[11px] font-mono text-[#5C6588] dark:text-[#9AA2C0]">
                         {theme.primary}
                       </div>
                     </div>
@@ -324,10 +319,10 @@ export default function BrandOnboardingPage() {
                       className="h-8 w-10 rounded cursor-pointer bg-transparent border-0"
                     />
                   </label>
-                  <label className="rounded-xl bg-slate-50 dark:bg-black/25 border border-slate-200 dark:border-white/10 p-2.5 flex items-center justify-between">
+                  <label className="rounded-[12px] bg-[#EEF0F6]/60 dark:bg-[#12162A]/40 border border-[#D5D9E8] dark:border-[#434B6E] p-2.5 flex items-center justify-between">
                     <div>
-                      <div className="text-[11px] font-bold">Button Color</div>
-                      <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                      <div className="text-xs font-bold">Button Color</div>
+                      <div className="text-[11px] font-mono text-[#5C6588] dark:text-[#9AA2C0]">
                         {theme.accent}
                       </div>
                     </div>
@@ -346,11 +341,11 @@ export default function BrandOnboardingPage() {
               </div>
             </div>
 
-            <div className="rounded-3xl bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 p-5 space-y-3.5 shadow-sm">
-              <h2 className="text-base font-extrabold">2. Business Details</h2>
+            <div className="rounded-[16px] bg-white dark:bg-[#2C3354]/40 border border-[#D5D9E8] dark:border-[#2C3354] p-5 space-y-3.5">
+              <h2 className="text-base font-bold">2. Business Details</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0] mb-1">
                     Business Name
                   </label>
                   <input
@@ -365,22 +360,22 @@ export default function BrandOnboardingPage() {
                           .replace(/^-|-$/g, "")
                       );
                     }}
-                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs"
+                    className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#12162A]/50 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0] mb-1">
                     Your App Link (cumvi.com/app/...)
                   </label>
                   <input
                     type="text"
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
-                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono"
+                    className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#12162A]/50 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0] mb-1">
                     Business Type
                   </label>
                   <select
@@ -388,7 +383,7 @@ export default function BrandOnboardingPage() {
                     onChange={(e) =>
                       setVertical(e.target.value as VerticalType)
                     }
-                    className="w-full rounded-xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-white/10 px-3 py-2 text-xs"
+                    className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#12162A] border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
                   >
                     <option value="logistics">Delivery / Logistics</option>
                     <option value="market_merchant">
@@ -399,7 +394,7 @@ export default function BrandOnboardingPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0] mb-1">
                     Website Domain (Optional)
                   </label>
                   <input
@@ -407,94 +402,94 @@ export default function BrandOnboardingPage() {
                     value={customDomain}
                     onChange={(e) => setCustomDomain(e.target.value)}
                     placeholder="ericlogistics.com"
-                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono"
+                    className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#12162A]/50 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm font-mono"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0] mb-1">
                     Market / Area Location
                   </label>
                   <input
                     type="text"
                     value={marketLocation}
                     onChange={(e) => setMarketLocation(e.target.value)}
-                    className="w-full rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs"
+                    className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#12162A]/50 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Phone Preview */}
+          {/* Right Column */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-3xl bg-[#E2E8F0] text-[#0F172A] p-5 shadow-xl">
+            <div className="rounded-[16px] bg-[#D5D9E8] text-[#12162A] p-5 shadow-xl">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-extrabold flex items-center gap-1.5">
-                  <Smartphone className="h-4 w-4" />
+                <span className="text-xs font-bold flex items-center gap-1.5">
+                  <Smartphone className="h-4 w-4" strokeWidth={2} />
                   Phone Home Screen Icon
                 </span>
               </div>
 
-              <div className="rounded-2xl bg-[#94A3B8]/60 p-4 flex items-center justify-around">
-                <div className="h-14 w-14 rounded-2xl bg-slate-200/80" />
+              <div className="rounded-[16px] bg-[#9AA2C0]/60 p-4 flex items-center justify-around">
+                <div className="h-14 w-14 rounded-[14px] bg-[#EEF0F6]" />
                 <div className="flex flex-col items-center">
                   <div
-                    className="h-14 w-14 rounded-2xl p-1.5 shadow-lg flex items-center justify-center overflow-hidden"
+                    className="h-14 w-14 rounded-[14px] p-1.5 shadow-lg flex items-center justify-center overflow-hidden"
                     style={{ backgroundColor: theme.primary }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={logoUrl}
                       alt="App Icon"
-                      className="h-full w-full rounded-xl object-cover"
+                      className="h-full w-full rounded-[10px] object-cover"
                     />
                   </div>
-                  <span className="mt-1.5 text-[11px] font-bold text-[#0F172A] max-w-[76px] truncate">
+                  <span className="mt-1.5 text-xs font-bold text-[#12162A] max-w-[80px] truncate">
                     {businessName}
                   </span>
                 </div>
-                <div className="h-14 w-14 rounded-2xl bg-slate-200/80" />
-                <div className="h-14 w-14 rounded-2xl bg-slate-200/80" />
+                <div className="h-14 w-14 rounded-[14px] bg-[#EEF0F6]" />
+                <div className="h-14 w-14 rounded-[14px] bg-[#EEF0F6]" />
               </div>
 
-              <div className="mt-4 rounded-2xl bg-white p-4 border border-slate-200 shadow-sm">
+              <div className="mt-4 rounded-[16px] bg-white p-4 border border-[#D5D9E8] shadow-sm">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={logoUrl}
                       alt={businessName}
-                      className="h-8 w-8 rounded-lg object-cover"
+                      className="h-8 w-8 rounded-[8px] object-cover"
                     />
                     <div>
                       <div
-                        className="text-xs font-extrabold"
+                        className="text-xs font-bold"
                         style={{ color: theme.primary }}
                       >
                         {businessName}
                       </div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[11px] text-[#5C6588]">
                         {marketLocation}
                       </div>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                    <ShieldCheck className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#12805C] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                    <ShieldCheck className="h-3 w-3" strokeWidth={2} />
                     Verified
                   </span>
                 </div>
 
                 <div
-                  className="rounded-xl p-3 mb-3"
+                  className="rounded-[12px] p-3 mb-3"
                   style={{ backgroundColor: theme.surface }}
                 >
                   <div
-                    className="text-[11px] font-bold"
+                    className="text-xs font-bold"
                     style={{ color: theme.text }}
                   >
                     {tagline}
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
+                  <div className="text-[11px] text-[#5C6588] mt-0.5">
                     Scan. Track. Paid Instantly.
                   </div>
                 </div>
@@ -502,13 +497,9 @@ export default function BrandOnboardingPage() {
                 <button
                   type="button"
                   onClick={handleLaunchPwa}
-                  className="w-full rounded-full py-2.5 text-xs font-extrabold shadow-md transition hover:brightness-105 flex items-center justify-center gap-2"
-                  style={{
-                    backgroundColor: theme.accent,
-                    color: "#FFFFFF",
-                  }}
+                  className="w-full min-h-[48px] rounded-[12px] bg-[#F26522] text-sm font-bold text-[#12162A] shadow-sm transition hover:brightness-105 flex items-center justify-center gap-2"
                 >
-                  <Rocket className="h-4 w-4" />
+                  <Rocket className="h-4 w-4" strokeWidth={2} />
                   Save &amp; Open My App
                 </button>
               </div>

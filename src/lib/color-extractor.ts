@@ -79,11 +79,11 @@ export function buildAccessibleTheme(
 
   let accent = accentCandidate;
   if (contrastRatio(accent, "#FFFFFF") < 2.2) {
-    accent = "#FF5A1F";
+    accent = "#F26522";
   }
 
   const surface = tintHex(primary, 0.93);
-  const text = contrastRatio(primary, "#FFFFFF") >= 7 ? primary : "#0F172A";
+  const text = contrastRatio(primary, "#FFFFFF") >= 7 ? primary : "#12162A";
   const ratio = contrastRatio(text, "#FFFFFF");
 
   return {
@@ -158,9 +158,9 @@ export async function extractThemeFromImageUrl(
         .map((c) => rgbToHex(c.r, c.g, c.b));
 
       if (palette.length === 0) {
-        const fallback = buildAccessibleTheme("#0F172A", "#FF5A1F");
+        const fallback = buildAccessibleTheme("#12162A", "#F26522");
         resolve({
-          palette: ["#0F172A", "#FF5A1F", "#F1F5F9"],
+          palette: ["#12162A", "#F26522", "#EEF0F6"],
           theme: fallback,
         });
         return;
@@ -196,7 +196,7 @@ export async function extractThemeFromImageUrl(
       }
 
       if (accentHex === primaryHex) {
-        accentHex = "#FF5A1F";
+        accentHex = "#F26522";
       }
 
       resolve({

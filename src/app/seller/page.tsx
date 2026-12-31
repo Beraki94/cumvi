@@ -1,35 +1,31 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
+  Bell,
   Camera,
   CheckCircle2,
-  Clock,
   Copy,
+  CreditCard,
+  Home,
   Package,
   Plus,
   QrCode,
-  Send,
   Store,
+  User,
   UserCheck,
+  X,
 } from "lucide-react";
+import { CumviLogo } from "@/components/CumviLogo";
 import { QrScannerModal } from "@/components/QrScannerModal";
 import { RoleLoginModal } from "@/components/RoleLoginModal";
+import { StatusPill } from "@/components/StatusPill";
 import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { useCumvi } from "@/lib/cumvi-store";
 import { formatNgn } from "@/lib/mock-data";
 import { createProductThumbSvg, MOCK_PACKING_PHOTOS } from "@/lib/mock-photos";
-import type { Waybill, WaybillStatus } from "@/lib/types";
-
-const STATUS_LABELS: Record<WaybillStatus, string> = {
-  pending_pickup: "Pending Pickup",
-  with_porter: "With Porter",
-  in_transit: "In Transit",
-  arrived: "Arrived",
-  delivered: "Delivered & Paid",
-};
+import type { Waybill } from "@/lib/types";
 
 const PHOTO_PRESETS = [
   { label: "Lace / Ankara", url: MOCK_PACKING_PHOTOS.baleFashion },
@@ -52,32 +48,25 @@ export default function SellerDashboardPage() {
     tenants.find((t) => t.vertical_type === "market_merchant") ??
     tenants[0];
 
-  const [activePanel, setActivePanel] = useState<"none" | "send" | "store">(
-    "none"
-  );
+  const [navTab, setNavTab] = useState<"home" | "parcels" | "payments" | "account">("home");
+  const [sendOpen, setSendOpen] = useState(false);
 
-  // Send a Package (15s) state
-  const [bagQrCode, setBagQrCode] = useState("BAG-BL-9042");
+  // Send a parcel (15s) state
+  const [bagQrCode, setBagQrCode] = useState("BAG-409");
   const [buyerName, setBuyerName] = useState("");
   const [buyerPhone, setBuyerPhone] = useState("");
   const [dropoffLocation, setDropoffLocation] = useState("");
   const [itemSummary, setItemSummary] = useState("");
-  const [podAmount, setPodAmount] = useState("45000");
-  const [deliveryFee, setDeliveryFee] = useState("3000");
+  const [podAmount, setPodAmount] = useState("24500");
+  const [deliveryFee, setDeliveryFee] = useState("3500");
   const [expiryClose, setExpiryClose] = useState("5:00 PM Today");
   const [packingPhotoUrl, setPackingPhotoUrl] = useState(PHOTO_PRESETS[0].url);
-
-  const [pickupHelper, setPickupHelper] = useState<"porter" | "rider">(
-    "porter"
-  );
+  const [pickupHelper, setPickupHelper] = useState<"porter" | "rider">("rider");
   const [selectedPorterBadge, setSelectedPorterBadge] = useState(
     porters[0]?.badgeCode ?? "PORTER-TF-04"
   );
   const [porterFee, setPorterFee] = useState("1000");
-  const [scannerMode, setScannerMode] = useState<"package" | "porter" | null>(
-    null
-  );
-  const [loginOpen, setLoginOpen] = useState(false);
+  const [scannerMode, setScannerMode] = useState<"package" | "porter" | null>(null);
   const [createdWaybill, setCreatedWaybill] = useState<Waybill | null>(null);
 
   // My Online Store (Optional) state
@@ -85,9 +74,17 @@ export default function SellerDashboardPage() {
   const [prodPrice, setProdPrice] = useState("35000");
   const [prodUnit, setProdUnit] = useState("bundle");
   const [copiedLink, setCopiedLink] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
 
   const storeEnabled = Boolean(sellerTenant.has_public_storefront);
   const privateLink = `cumvi.com/app/${sellerTenant.slug}`;
+
+  const paidToday = useMemo(() => {
+    const settled = waybills
+      .filter((w) => w.paymentSettled)
+      .reduce((s, w) => s + w.itemValueNgn, 0);
+    return 86500 + (settled > 11200 ? settled - 11200 : 0);
+  }, [waybills]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -101,23 +98,24 @@ export default function SellerDashboardPage() {
 
   const handleSendPackage = (e: React.FormEvent) => {
     e.preventDefault();
-    const code = `CMV-BL-${Math.floor(1000 + Math.random() * 9000)}`;
+    const num = Math.floor(409 + Math.random() * 500);
+    const code = `WB-${num}`;
     const handoffPin = String(Math.floor(1000 + Math.random() * 9000));
     const gateReleasePin = String(Math.floor(1000 + Math.random() * 9000));
     const porter = porters.find((p) => p.badgeCode === selectedPorterBadge);
 
     const newWaybill: Waybill = {
       code,
-      bagQrCode: bagQrCode.trim() || `BAG-${code.slice(-4)}`,
+      bagQrCode: bagQrCode.trim() || `BAG-${num}`,
       tenantSlug: sellerTenant.slug,
       sellerName: sellerTenant.name,
       sellerPhone: "+234 805 612 9082",
       sellerAccountLabel: `GTBank •• 8821 (${sellerTenant.name})`,
-      buyerName: buyerName.trim() || "Market Buyer",
+      buyerName: buyerName.trim() || "Customer",
       buyerPhone: buyerPhone.trim() || "+234 806 310 5542",
       pickupLocation: sellerTenant.marketLocation,
-      dropoffLocation: dropoffLocation.trim() || "Lagos",
-      itemSummary: itemSummary.trim() || "Wholesale Sealed Bag",
+      dropoffLocation: dropoffLocation.trim() || "Lekki Phase 1",
+      itemSummary: itemSummary.trim() || "1 sealed parcel",
       itemValueNgn: Number(podAmount) || 0,
       deliveryFeeNgn: Number(deliveryFee) || 0,
       porterFeeNgn: pickupHelper === "porter" ? Number(porterFee) || 0 : 0,
@@ -140,7 +138,7 @@ export default function SellerDashboardPage() {
             }
           : undefined,
       assignedRider: {
-        name: "Samson Okon (Eric Logistics)",
+        name: "Tunde A.",
         phone: "+234 802 334 9001",
         maskedProxyPhone: "+234 700 882 4190",
         isOverflowPartner: false,
@@ -151,12 +149,12 @@ export default function SellerDashboardPage() {
       custodyTimeline: [
         {
           id: `sl-${Date.now()}`,
-          stage: "Packed & Open-Bag Photo Taken",
+          stage: "Photo taken at packing",
           actorName: sellerTenant.name,
           actorRole: "merchant",
           timestamp: "Just now",
           gpsLabel: sellerTenant.marketLocation,
-          note: `Sealed in ${bagQrCode}. Pickup before ${expiryClose}.`,
+          note: `Sealed in ${bagQrCode}. Cutoff: ${expiryClose}.`,
           completed: true,
         },
       ],
@@ -164,7 +162,7 @@ export default function SellerDashboardPage() {
 
     addWaybill(newWaybill);
     setCreatedWaybill(newWaybill);
-    setActivePanel("none");
+    setSendOpen(false);
   };
 
   const handleAddProduct = (e: React.FormEvent) => {
@@ -198,468 +196,518 @@ export default function SellerDashboardPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#F1F5F9] dark:bg-[#070B14] text-[#0F172A] dark:text-white flex justify-center">
-      <div className="w-full max-w-md min-h-dvh bg-white dark:bg-[#0F172A] flex flex-col pb-12 border-x border-slate-200 dark:border-white/10 shadow-xl">
-        {/* Clean Seller Header */}
-        <header className="px-4 py-4 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B1222]">
-          <div className="flex items-center justify-between mb-2">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-transparent px-3 py-1.5 text-xs font-semibold"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Home
+    <div className="min-h-dvh bg-[#EEF0F6] dark:bg-[#0A0D1A] text-[#12162A] dark:text-white flex justify-center">
+      <div className="w-full max-w-md min-h-dvh bg-white dark:bg-[#12162A] flex flex-col pb-24 border-x border-[#D5D9E8] dark:border-[#2C3354] shadow-xl">
+        {/* Midnight Seller Top Header (Matches Brand Book Page 4) */}
+        <header className="bg-[#12162A] text-white px-4 pt-4 pb-12">
+          <div className="flex items-center justify-between mb-5">
+            <Link href="/" aria-label="Cumvi Home">
+              <CumviLogo variant="dark" height={24} />
             </Link>
-            <div className="flex items-center gap-1.5">
-              <ThemeToggleButton />
+            <div className="flex items-center gap-2">
+              <ThemeToggleButton lightOnDark />
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="rounded-full bg-[#FF5A1F]/15 text-[#FF5A1F] px-3 py-1 text-[11px] font-bold"
+                className="h-10 w-10 rounded-[12px] border border-white/20 bg-white/10 flex items-center justify-center"
+                aria-label="Notifications & Account"
               >
-                Seller ▾
+                <Bell className="h-4 w-4" strokeWidth={2} />
               </button>
             </div>
           </div>
-          <h1 className="text-lg font-extrabold">{sellerTenant.name}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {sellerTenant.marketLocation}
-          </p>
+
+          <div className="text-xs font-medium text-[#9AA2C0]">
+            Paid today (sample)
+          </div>
+          <div className="text-[36px] leading-[1.1] font-display font-extrabold tabular-nums mt-1">
+            {formatNgn(paidToday)}
+          </div>
         </header>
 
-        <main className="p-4 space-y-5">
-          {/* Two Big Actions */}
-          <div className="grid grid-cols-2 gap-3">
+        {/* Overlapping Floating Send a Parcel Card */}
+        <div className="px-4 -mt-7">
+          <div className="rounded-[16px] bg-white dark:bg-[#2C3354] border border-[#D5D9E8] dark:border-[#434B6E] p-4 shadow-md flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[16px] font-bold">Send a parcel</div>
+              <div className="text-xs text-[#5C6588] dark:text-[#D5D9E8] mt-0.5">
+                Rider pickup from your shop
+              </div>
+            </div>
+            {/* ONE Orange Button on Screen with Midnight Text */}
             <button
               type="button"
               onClick={() => {
                 setCreatedWaybill(null);
-                setActivePanel(activePanel === "send" ? "none" : "send");
+                setSendOpen(true);
               }}
-              className="rounded-2xl bg-[#FF5A1F] text-[#0F172A] p-4 text-left shadow-md hover:brightness-110 transition flex flex-col justify-between min-h-[112px]"
+              className="min-h-[48px] rounded-[12px] bg-[#F26522] hover:brightness-105 px-6 text-sm font-bold text-[#12162A] shrink-0 transition"
             >
-              <Send className="h-6 w-6" />
-              <div>
-                <div className="text-sm font-extrabold leading-tight">
-                  Send a Package (15s)
-                </div>
-                <div className="text-[11px] font-semibold opacity-80 mt-0.5">
-                  Photo, QR bag &amp; porter
-                </div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setActivePanel(activePanel === "store" ? "none" : "store")
-              }
-              className="rounded-2xl bg-[#F1F5F9] dark:bg-white/10 border border-slate-200 dark:border-white/10 p-4 text-left hover:border-[#FF5A1F] transition flex flex-col justify-between min-h-[112px]"
-            >
-              <Store className="h-6 w-6 text-[#FF5A1F]" />
-              <div>
-                <div className="text-sm font-extrabold leading-tight">
-                  My Online Store
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Optional • {storeEnabled ? "On" : "Off"}
-                </div>
-              </div>
+              Start
             </button>
           </div>
+        </div>
 
-          {/* Newly Created Package Confirmation */}
+        <main className="px-4 pt-6 space-y-5">
           {createdWaybill && (
-            <div className="rounded-2xl bg-[#0F172A] text-white p-4 space-y-3 border border-[#FF5A1F]">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-400">
-                <CheckCircle2 className="h-4 w-4" />
-                Package Ready! Give Pickup PIN to Rider
+            <div className="rounded-[16px] bg-[#E7F6F5] dark:bg-[#12805C]/20 border border-[#C9E9DC] dark:border-[#12805C]/40 p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#053334] dark:text-[#C9E9DC]">
+                <CheckCircle2 className="h-4 w-4 text-[#12805C]" strokeWidth={2} />
+                Waybill #{createdWaybill.code.replace("WB-", "")} ready for pickup
               </div>
-              <div className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2.5">
-                <span className="text-xs text-slate-300">Package Code</span>
-                <span className="text-sm font-mono font-extrabold">
-                  {createdWaybill.code}
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[#0A585A] dark:text-[#C9E9DC]">
+                  Seller Pickup PIN
                 </span>
-              </div>
-              <div className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2.5">
-                <span className="text-xs text-slate-300">
-                  4-Digit Pickup PIN
-                </span>
-                <span className="text-lg font-mono font-extrabold text-[#FF5A1F]">
+                <span className="text-base font-mono font-extrabold text-[#12162A] dark:text-white">
                   {createdWaybill.handoffPin}
                 </span>
               </div>
               <Link
                 href={`/track/${createdWaybill.code}`}
-                className="block w-full rounded-full bg-[#FF5A1F] py-2.5 text-center text-xs font-extrabold text-[#0F172A]"
+                className="block w-full min-h-[44px] leading-[44px] rounded-[12px] bg-[#12162A] text-white text-center text-xs font-bold"
               >
-                Open Buyer Tracking Link
+                Open Buyer Link
               </Link>
             </div>
           )}
 
-          {/* Panel 1: Send a Package (15s) */}
-          {activePanel === "send" && (
-            <form
-              onSubmit={handleSendPackage}
-              className="rounded-2xl border border-slate-200 dark:border-white/15 bg-[#F1F5F9] dark:bg-white/5 p-4 space-y-3.5"
-            >
+          {navTab === "home" || navTab === "parcels" ? (
+            <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold">
-                  1. Scan QR Bag &amp; Open-Bag Photo
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setScannerMode("package")}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#0F172A] text-white px-2.5 py-1 text-[11px] font-bold"
-                >
-                  <QrCode className="h-3 w-3 text-[#FF5A1F]" />
-                  Scan Bag
-                </button>
-              </div>
-
-              <input
-                type="text"
-                value={bagQrCode}
-                onChange={(e) => setBagQrCode(e.target.value)}
-                placeholder="QR Bag ID"
-                className="w-full rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs font-mono font-bold"
-              />
-
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={packingPhotoUrl}
-                alt="Open bag photo"
-                className="w-full h-32 object-cover rounded-xl border border-slate-200 dark:border-white/10"
-              />
-
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-                  {PHOTO_PRESETS.map((p) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => setPackingPhotoUrl(p.url)}
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold border ${
-                        packingPhotoUrl === p.url
-                          ? "bg-[#0F172A] text-white border-[#0F172A]"
-                          : "bg-white dark:bg-white/10 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10"
-                      }`}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-                <label className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-white/15 px-2.5 py-1 text-[11px] font-bold cursor-pointer">
-                  <Camera className="h-3 w-3 text-[#FF5A1F]" />
-                  Camera
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    onChange={handlePhotoUpload}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={buyerName}
-                  onChange={(e) => setBuyerName(e.target.value)}
-                  placeholder="Buyer name"
-                  className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
-                />
-                <input
-                  type="text"
-                  value={buyerPhone}
-                  onChange={(e) => setBuyerPhone(e.target.value)}
-                  placeholder="Buyer phone"
-                  className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
-                />
-              </div>
-
-              <input
-                type="text"
-                value={itemSummary}
-                onChange={(e) => setItemSummary(e.target.value)}
-                placeholder="Items inside bag (e.g. 6x Lace bundles)"
-                className="w-full rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
-              />
-              <input
-                type="text"
-                value={dropoffLocation}
-                onChange={(e) => setDropoffLocation(e.target.value)}
-                placeholder="Delivery address / bus park"
-                className="w-full rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
-              />
-
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-                    Pay on Delivery (₦)
-                  </label>
-                  <input
-                    type="number"
-                    value={podAmount}
-                    onChange={(e) => setPodAmount(e.target.value)}
-                    className="w-full rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-2.5 py-2 text-xs font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-                    Delivery Fee (₦)
-                  </label>
-                  <input
-                    type="number"
-                    value={deliveryFee}
-                    onChange={(e) => setDeliveryFee(e.target.value)}
-                    className="w-full rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-2.5 py-2 text-xs font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-                    Pickup Cutoff
-                  </label>
-                  <select
-                    value={expiryClose}
-                    onChange={(e) => setExpiryClose(e.target.value)}
-                    className="w-full rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-white/15 px-2 py-2 text-[11px] font-bold"
+                <h2 className="text-[16px] font-bold">
+                  {navTab === "home" ? "Today" : "All Parcels"}
+                </h2>
+                {navTab === "home" && (
+                  <button
+                    type="button"
+                    onClick={() => setNavTab("parcels")}
+                    className="text-xs font-semibold text-[#5C6588] dark:text-[#9AA2C0] hover:text-[#F26522]"
                   >
-                    <option>5:00 PM Today</option>
-                    <option>5:30 PM Today</option>
-                    <option>6:00 PM Today</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Summon Market Porter or Dispatch Rider */}
-              <div className="rounded-xl bg-white dark:bg-white/10 p-3 space-y-2 border border-slate-200 dark:border-white/10">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold flex items-center gap-1.5">
-                    <UserCheck className="h-4 w-4 text-[#FF5A1F]" />
-                    Who Picks It Up?
-                  </span>
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setPickupHelper("porter")}
-                      className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                        pickupHelper === "porter"
-                          ? "bg-[#FF5A1F] text-[#0F172A]"
-                          : "bg-slate-100 dark:bg-white/10"
-                      }`}
-                    >
-                      Market Porter
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPickupHelper("rider")}
-                      className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                        pickupHelper === "rider"
-                          ? "bg-[#FF5A1F] text-[#0F172A]"
-                          : "bg-slate-100 dark:bg-white/10"
-                      }`}
-                    >
-                      Dispatch Rider
-                    </button>
-                  </div>
-                </div>
-
-                {pickupHelper === "porter" && (
-                  <div className="flex items-center gap-2 pt-1">
-                    <select
-                      value={selectedPorterBadge}
-                      onChange={(e) => setSelectedPorterBadge(e.target.value)}
-                      className="flex-1 rounded-xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-white/15 px-2.5 py-2 text-xs font-bold"
-                    >
-                      {porters.map((p) => (
-                        <option key={p.id} value={p.badgeCode}>
-                          {p.name} ({p.badgeCode})
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="number"
-                      value={porterFee}
-                      onChange={(e) => setPorterFee(e.target.value)}
-                      className="w-20 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/15 px-2 py-2 text-xs font-bold"
-                      title="Porter carrying fee"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setScannerMode("porter")}
-                      className="rounded-xl bg-[#0F172A] text-white px-2.5 py-2 text-xs font-bold"
-                      title="Scan Porter Neck Badge"
-                    >
-                      <QrCode className="h-4 w-4 text-[#FF5A1F]" />
-                    </button>
-                  </div>
+                    See all
+                  </button>
                 )}
               </div>
 
-              <button
-                type="submit"
-                className="w-full rounded-full bg-[#FF5A1F] py-3 text-xs font-extrabold text-[#0F172A] shadow hover:brightness-110 transition"
-              >
-                Send Package Now
-              </button>
-            </form>
-          )}
+              <div className="space-y-2.5">
+                {(navTab === "home" ? waybills.slice(0, 3) : waybills).map(
+                  (w) => (
+                    <Link
+                      key={w.code}
+                      href={`/track/${w.code}`}
+                      className="flex items-center justify-between gap-3 rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] bg-white dark:bg-[#2C3354]/30 hover:border-[#F26522] p-3.5 transition"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="h-10 w-10 rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354] flex items-center justify-center shrink-0">
+                          <Package className="h-5 w-5 text-[#12162A] dark:text-white" strokeWidth={2} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold">
+                            Waybill #{w.code.replace("WB-", "")}
+                          </div>
+                          <div className="text-xs text-[#5C6588] dark:text-[#9AA2C0] truncate">
+                            {w.dropoffLocation} ·{" "}
+                            {formatNgn(w.itemValueNgn + w.deliveryFeeNgn)}
+                          </div>
+                        </div>
+                      </div>
+                      <StatusPill status={w.status} />
+                    </Link>
+                  )
+                )}
+              </div>
+            </section>
+          ) : navTab === "payments" ? (
+            <section className="space-y-3">
+              <h2 className="text-[16px] font-bold">Instant Payouts</h2>
+              <div className="rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] divide-y divide-[#EEF0F6] dark:divide-[#2C3354] overflow-hidden">
+                {waybills.map((w) => (
+                  <div
+                    key={w.code}
+                    className="flex items-center justify-between px-4 py-3.5"
+                  >
+                    <div>
+                      <div className="text-sm font-bold">
+                        Waybill #{w.code.replace("WB-", "")}
+                      </div>
+                      <div className="text-xs text-[#5C6588] dark:text-[#9AA2C0]">
+                        {w.sellerAccountLabel}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-bold tabular-nums text-[#12805C] dark:text-[#6CC4C3]">
+                        {formatNgn(w.itemValueNgn)}
+                      </div>
+                      <div className="text-[11px] text-[#5C6588] dark:text-[#9AA2C0]">
+                        {w.paymentSettled ? "Credited" : "Pending delivery"}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : (
+            /* Account + Optional Private Online Store */
+            <section className="space-y-4">
+              <div className="rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-sm font-bold">
+                      My Online Store (Optional)
+                    </div>
+                    <div className="text-xs text-[#5C6588] dark:text-[#9AA2C0]">
+                      Hidden from public search. Share link with your buyers.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateTenant(sellerTenant.slug, {
+                        has_public_storefront: !storeEnabled,
+                      })
+                    }
+                    className={`relative h-7 w-12 rounded-full transition shrink-0 ${
+                      storeEnabled ? "bg-[#F26522]" : "bg-[#D5D9E8]"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${
+                        storeEnabled ? "left-6" : "left-1"
+                      }`}
+                    />
+                  </button>
+                </div>
 
-          {/* Panel 2: My Online Store (Optional) */}
-          {activePanel === "store" && (
-            <div className="rounded-2xl border border-slate-200 dark:border-white/15 bg-[#F1F5F9] dark:bg-white/5 p-4 space-y-3.5">
+                <div className="rounded-[12px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 p-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-[#5C6588] dark:text-[#9AA2C0]">
+                      Private Store Link
+                    </div>
+                    <div className="text-xs font-bold truncate">
+                      {privateLink}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleCopyLink}
+                      className="h-9 rounded-[10px] bg-white dark:bg-[#12162A] px-2.5 text-xs font-bold inline-flex items-center gap-1"
+                    >
+                      <Copy className="h-3 w-3" strokeWidth={2} />
+                      {copiedLink ? "Copied" : "Copy"}
+                    </button>
+                    <Link
+                      href={`/app/${sellerTenant.slug}`}
+                      className="h-9 inline-flex items-center rounded-[10px] bg-[#12162A] dark:bg-white text-white dark:text-[#12162A] px-3 text-xs font-bold"
+                    >
+                      Open
+                    </Link>
+                  </div>
+                </div>
+
+                <form onSubmit={handleAddProduct} className="space-y-2.5 pt-2">
+                  <div className="text-xs font-bold flex items-center gap-1.5">
+                    <Store className="h-4 w-4 text-[#F26522]" strokeWidth={2} />
+                    Add a product to your store
+                  </div>
+                  <input
+                    type="text"
+                    value={prodTitle}
+                    onChange={(e) => setProdTitle(e.target.value)}
+                    placeholder="Product name"
+                    className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="number"
+                      value={prodPrice}
+                      onChange={(e) => setProdPrice(e.target.value)}
+                      placeholder="Price (₦)"
+                      className="min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm font-bold"
+                    />
+                    <input
+                      type="text"
+                      value={prodUnit}
+                      onChange={(e) => setProdUnit(e.target.value)}
+                      placeholder="Unit (bundle)"
+                      className="min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full min-h-[48px] rounded-[12px] bg-[#12162A] dark:bg-white text-white dark:text-[#12162A] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Plus className="h-4 w-4" strokeWidth={2} />
+                    Add Product
+                  </button>
+                </form>
+              </div>
+            </section>
+          )}
+        </main>
+
+        {/* Bottom Tab Bar (Matches Brand Book Page 4: Home | Parcels | Payments | Account) */}
+        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-white/95 dark:bg-[#12162A]/95 backdrop-blur-xl border-t border-[#D5D9E8] dark:border-[#2C3354] px-4 py-2">
+          <div className="grid grid-cols-4 gap-1">
+            {(
+              [
+                { id: "home", label: "Home", icon: Home },
+                { id: "parcels", label: "Parcels", icon: Package },
+                { id: "payments", label: "Payments", icon: CreditCard },
+                { id: "account", label: "Account", icon: User },
+              ] as const
+            ).map((t) => {
+              const Icon = t.icon;
+              const active = navTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setNavTab(t.id)}
+                  className={`min-h-[44px] flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
+                    active
+                      ? "text-[#F26522]"
+                      : "text-[#5C6588] dark:text-[#9AA2C0]"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" strokeWidth={2} />
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* 15-Second Send a Parcel Modal */}
+        {sendOpen && (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-t-[20px] sm:rounded-[16px] bg-white dark:bg-[#12162A] text-[#12162A] dark:text-white border border-[#D5D9E8] dark:border-[#2C3354] p-5 shadow-2xl space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-xs font-extrabold">
-                    Turn On My Online Store
-                  </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Hidden from public search. Only people with your link see it.
-                  </div>
+                  <h2 className="text-base font-bold">Send a parcel (15s)</h2>
+                  <p className="text-xs text-[#5C6588] dark:text-[#9AA2C0]">
+                    Snap open-bag photo before sealing
+                  </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() =>
-                    updateTenant(sellerTenant.slug, {
-                      has_public_storefront: !storeEnabled,
-                    })
-                  }
-                  className={`relative h-7 w-12 rounded-full transition shrink-0 ${
-                    storeEnabled ? "bg-[#FF5A1F]" : "bg-slate-400"
-                  }`}
+                  onClick={() => setSendOpen(false)}
+                  className="h-9 w-9 rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354] flex items-center justify-center"
                 >
-                  <span
-                    className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${
-                      storeEnabled ? "left-6" : "left-1"
-                    }`}
-                  />
+                  <X className="h-4 w-4" strokeWidth={2} />
                 </button>
               </div>
 
-              <div className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 p-3 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                    Your Private Store Link
-                  </div>
-                  <div className="text-xs font-bold truncate">
-                    {privateLink}
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+              <form onSubmit={handleSendPackage} className="space-y-3">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={bagQrCode}
+                    onChange={(e) => setBagQrCode(e.target.value)}
+                    placeholder="Bag QR ID"
+                    className="flex-1 min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm font-mono font-bold"
+                  />
                   <button
                     type="button"
-                    onClick={handleCopyLink}
-                    className="rounded-lg bg-slate-100 dark:bg-white/10 px-2.5 py-1.5 text-[11px] font-bold inline-flex items-center gap-1"
+                    onClick={() => setScannerMode("package")}
+                    className="min-h-[48px] rounded-[12px] bg-[#12162A] dark:bg-[#2C3354] text-white px-3.5 text-xs font-bold inline-flex items-center gap-1.5"
                   >
-                    <Copy className="h-3 w-3" />
-                    {copiedLink ? "Copied" : "Copy"}
+                    <QrCode className="h-4 w-4 text-[#F26522]" strokeWidth={2} />
+                    Scan
                   </button>
-                  <Link
-                    href={`/app/${sellerTenant.slug}`}
-                    className="rounded-lg bg-[#FF5A1F] text-[#0F172A] px-2.5 py-1.5 text-[11px] font-extrabold"
-                  >
-                    View
-                  </Link>
                 </div>
-              </div>
 
-              <form onSubmit={handleAddProduct} className="space-y-2 pt-1">
-                <div className="text-xs font-extrabold">Add a Product</div>
-                <input
-                  type="text"
-                  value={prodTitle}
-                  onChange={(e) => setProdTitle(e.target.value)}
-                  placeholder="Product name (e.g. Gold Lace 10 Yards)"
-                  className="w-full rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={packingPhotoUrl}
+                  alt="Open bag photo"
+                  className="w-full h-32 object-cover rounded-[12px] border border-[#D5D9E8] dark:border-[#2C3354]"
                 />
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+                    {PHOTO_PRESETS.map((p) => (
+                      <button
+                        key={p.label}
+                        type="button"
+                        onClick={() => setPackingPhotoUrl(p.url)}
+                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold border ${
+                          packingPhotoUrl === p.url
+                            ? "bg-[#12162A] text-white border-[#12162A]"
+                            : "bg-[#EEF0F6] dark:bg-[#2C3354] text-[#434B6E] dark:text-[#D5D9E8] border-transparent"
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#EEF0F6] dark:bg-[#2C3354] px-3 py-1 text-xs font-bold cursor-pointer">
+                    <Camera className="h-3.5 w-3.5 text-[#F26522]" strokeWidth={2} />
+                    Camera
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handlePhotoUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
                 <div className="grid grid-cols-2 gap-2">
                   <input
-                    type="number"
-                    value={prodPrice}
-                    onChange={(e) => setProdPrice(e.target.value)}
-                    placeholder="Price (₦)"
-                    className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs font-bold"
+                    type="text"
+                    value={buyerName}
+                    onChange={(e) => setBuyerName(e.target.value)}
+                    placeholder="Buyer name"
+                    className="min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
                   />
                   <input
                     type="text"
-                    value={prodUnit}
-                    onChange={(e) => setProdUnit(e.target.value)}
-                    placeholder="Unit (bundle, carton)"
-                    className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
+                    value={buyerPhone}
+                    onChange={(e) => setBuyerPhone(e.target.value)}
+                    placeholder="Buyer phone"
+                    className="min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
                   />
                 </div>
+
+                <input
+                  type="text"
+                  value={itemSummary}
+                  onChange={(e) => setItemSummary(e.target.value)}
+                  placeholder="Items inside bag"
+                  className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
+                />
+
+                <input
+                  type="text"
+                  value={dropoffLocation}
+                  onChange={(e) => setDropoffLocation(e.target.value)}
+                  placeholder="Delivery destination (e.g. Lekki Phase 1)"
+                  className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
+                />
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#5C6588] mb-1">
+                      Goods (₦)
+                    </label>
+                    <input
+                      type="number"
+                      value={podAmount}
+                      onChange={(e) => setPodAmount(e.target.value)}
+                      className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-2.5 text-sm font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#5C6588] mb-1">
+                      Delivery (₦)
+                    </label>
+                    <input
+                      type="number"
+                      value={deliveryFee}
+                      onChange={(e) => setDeliveryFee(e.target.value)}
+                      className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-2.5 text-sm font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#5C6588] mb-1">
+                      Pickup cutoff
+                    </label>
+                    <select
+                      value={expiryClose}
+                      onChange={(e) => setExpiryClose(e.target.value)}
+                      className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354] border border-[#D5D9E8] dark:border-[#434B6E] px-2 text-xs font-bold"
+                    >
+                      <option>5:00 PM Today</option>
+                      <option>5:30 PM Today</option>
+                      <option>6:00 PM Today</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Summon Porter or Rider */}
+                <div className="rounded-[12px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 p-3 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold flex items-center gap-1.5">
+                      <UserCheck className="h-4 w-4 text-[#F26522]" strokeWidth={2} />
+                      Pickup runner
+                    </span>
+                    <div className="flex gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setPickupHelper("porter")}
+                        className={`rounded-[10px] px-3 py-1 text-xs font-bold ${
+                          pickupHelper === "porter"
+                            ? "bg-[#12162A] text-white"
+                            : "bg-white dark:bg-[#12162A]/40"
+                        }`}
+                      >
+                        Porter
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPickupHelper("rider")}
+                        className={`rounded-[10px] px-3 py-1 text-xs font-bold ${
+                          pickupHelper === "rider"
+                            ? "bg-[#12162A] text-white"
+                            : "bg-white dark:bg-[#12162A]/40"
+                        }`}
+                      >
+                        Rider
+                      </button>
+                    </div>
+                  </div>
+
+                  {pickupHelper === "porter" && (
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={selectedPorterBadge}
+                        onChange={(e) => setSelectedPorterBadge(e.target.value)}
+                        className="flex-1 min-h-[44px] rounded-[10px] bg-white dark:bg-[#12162A] px-2.5 text-xs font-bold"
+                      >
+                        {porters.map((p) => (
+                          <option key={p.id} value={p.badgeCode}>
+                            {p.name} ({p.badgeCode})
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        value={porterFee}
+                        onChange={(e) => setPorterFee(e.target.value)}
+                        className="w-20 min-h-[44px] rounded-[10px] bg-white dark:bg-[#12162A] px-2 text-xs font-bold"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setScannerMode("porter")}
+                        className="h-[44px] w-[44px] rounded-[10px] bg-[#12162A] text-white flex items-center justify-center"
+                        title="Scan Porter Neck Badge"
+                      >
+                        <QrCode className="h-4 w-4 text-[#F26522]" strokeWidth={2} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-[#0F172A] dark:bg-white text-white dark:text-[#0F172A] py-2.5 text-xs font-extrabold inline-flex items-center justify-center gap-1"
+                  className="w-full min-h-[48px] rounded-[12px] bg-[#F26522] text-sm font-bold text-[#12162A]"
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  Add to My Store
+                  Confirm &amp; Send Parcel
                 </button>
               </form>
             </div>
-          )}
-
-          {/* Active Packages List */}
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Active Packages ({waybills.length})
-              </h2>
-              <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
-                <Clock className="h-3 w-3" /> Today
-              </span>
-            </div>
-
-            <div className="space-y-2.5">
-              {waybills.map((w) => (
-                <Link
-                  key={w.code}
-                  href={`/track/${w.code}`}
-                  className="block rounded-2xl bg-[#F1F5F9] dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-[#FF5A1F] p-3.5 transition"
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-extrabold flex items-center gap-1.5">
-                      <Package className="h-3.5 w-3.5 text-[#FF5A1F]" />
-                      {w.buyerName}
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                        w.status === "delivered"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-amber-100 text-amber-900"
-                      }`}
-                    >
-                      {STATUS_LABELS[w.status]}
-                    </span>
-                  </div>
-                  <div className="text-xs text-slate-600 dark:text-slate-300 truncate">
-                    {w.itemSummary}
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                    <span>{w.dropoffLocation}</span>
-                    <span className="font-extrabold text-[#0F172A] dark:text-white">
-                      {formatNgn(w.itemValueNgn)} • PIN {w.handoffPin}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        </main>
+          </div>
+        )}
 
         <QrScannerModal
           open={scannerMode !== null}
           mode={scannerMode ?? "global"}
           onClose={() => setScannerMode(null)}
           onDetected={(val) => {
-            if (scannerMode === "porter") {
-              setSelectedPorterBadge(val);
-            } else {
-              setBagQrCode(val);
-            }
+            if (scannerMode === "porter") setSelectedPorterBadge(val);
+            else setBagQrCode(val);
           }}
         />
         <RoleLoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />

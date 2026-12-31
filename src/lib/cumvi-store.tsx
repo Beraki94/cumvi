@@ -26,7 +26,7 @@ import type {
   WaybillStatus,
 } from "./types";
 
-const STORAGE_KEY = "cumvi_app_v2";
+const STORAGE_KEY = "cumvi_app_v3";
 
 export type UiMode = "light" | "dark";
 

@@ -90,7 +90,7 @@ export function LogisticsStorefront({ tenant }: { tenant: Tenant }) {
     <div className="space-y-6">
       {/* Availability Strip */}
       <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span className="inline-flex items-center gap-2 font-semibold text-[#0F172A] dark:text-white">
+        <span className="inline-flex items-center gap-2 font-semibold text-[#12162A] dark:text-white">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
           {tenant.onlineRiders ?? 12} riders nearby
         </span>
@@ -196,7 +196,7 @@ export function LogisticsStorefront({ tenant }: { tenant: Tenant }) {
             onClick={() => setUrgentDelivery((v) => !v)}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
               urgentDelivery
-                ? "bg-[#FF5A1F] text-[#0F172A]"
+                ? "bg-[#F26522] text-[#12162A]"
                 : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
             }`}
           >
@@ -244,7 +244,7 @@ export function LogisticsStorefront({ tenant }: { tenant: Tenant }) {
       <div className="pt-1 text-center">
         <Link
           href="/track/CMV-TF-8492"
-          className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-[#FF5A1F]"
+          className="text-xs font-medium text-[#5C6588] dark:text-[#9AA2C0] hover:text-[#F26522]"
         >
           Already have a package code? Track here →
         </Link>

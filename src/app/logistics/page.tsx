@@ -12,19 +12,13 @@ import {
   Volume2,
   Zap,
 } from "lucide-react";
-import { useCumvi } from "@/lib/cumvi-store";
+import { CumviLogo } from "@/components/CumviLogo";
 import { RoleLoginModal } from "@/components/RoleLoginModal";
+import { StatusPill } from "@/components/StatusPill";
 import { ThemeToggleButton } from "@/components/ThemeToggleButton";
+import { useCumvi } from "@/lib/cumvi-store";
 import { formatNgn } from "@/lib/mock-data";
 import type { WaybillStatus } from "@/lib/types";
-
-const STATUS_DISPLAY: Record<WaybillStatus, string> = {
-  pending_pickup: "Pending Pickup",
-  with_porter: "With Porter",
-  in_transit: "In Transit",
-  arrived: "At Drop-off",
-  delivered: "Delivered & Paid",
-};
 
 export default function LogisticsDashboardPage() {
   const {
@@ -107,86 +101,85 @@ export default function LogisticsDashboardPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#F1F5F9] dark:bg-[#070B14] text-[#0F172A] dark:text-white flex justify-center">
-      <div className="w-full max-w-md min-h-dvh bg-white dark:bg-[#0F172A] flex flex-col pb-12 border-x border-slate-200 dark:border-white/10 shadow-xl">
-        {/* Dispatch Hub Header */}
-        <header className="px-4 py-4 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B1222]">
-          <div className="flex items-center justify-between mb-2">
+    <div className="min-h-dvh bg-[#EEF0F6] dark:bg-[#0A0D1A] text-[#12162A] dark:text-white flex justify-center">
+      <div className="w-full max-w-md min-h-dvh bg-white dark:bg-[#12162A] flex flex-col pb-12 border-x border-[#D5D9E8] dark:border-[#2C3354] shadow-xl">
+        {/* Midnight Header */}
+        <header className="bg-[#12162A] text-white px-4 pt-4 pb-5">
+          <div className="flex items-center justify-between mb-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-transparent px-3 py-1.5 text-xs font-semibold"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[12px] bg-white/10 hover:bg-white/20 px-3 text-xs font-bold"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" strokeWidth={2} />
               Home
             </Link>
-            <div className="flex items-center gap-1.5">
-              <ThemeToggleButton />
+            <div className="flex items-center gap-2">
+              <ThemeToggleButton lightOnDark />
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="rounded-full bg-[#FF5A1F]/15 text-[#FF5A1F] px-3 py-1 text-[11px] font-bold"
+                className="h-10 rounded-[12px] bg-white/10 px-3 text-xs font-bold"
               >
-                Logistics Hub ▾
+                Account
               </button>
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h1 className="text-lg font-extrabold">{company.name}</h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {company.marketLocation}
-              </p>
+              <CumviLogo variant="dark" height={22} />
+              <h1 className="text-lg font-bold mt-2">{company.name}</h1>
+              <p className="text-xs text-[#9AA2C0]">{company.marketLocation}</p>
             </div>
             <Link
               href={`/app/${company.slug}`}
-              className="rounded-full bg-[#0F172A] dark:bg-white text-white dark:text-[#0F172A] px-3 py-1.5 text-[11px] font-bold"
+              className="rounded-[12px] bg-white text-[#12162A] px-3.5 py-2.5 text-xs font-bold shrink-0"
             >
-              View Public Page
+              Public page
             </Link>
           </div>
         </header>
 
         <main className="p-4 space-y-4">
-          {/* Payment Speaker Status (Plain English) */}
-          <div className="rounded-2xl bg-[#0F172A] text-white p-3.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                <Volume2 className="h-5 w-5" />
+          {/* Payment Speaker Status (ONE Orange Button on Screen) */}
+          <div className="rounded-[16px] bg-[#12162A] dark:bg-[#2C3354] text-white p-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-[12px] bg-[#12805C]/25 text-[#6CC4C3] flex items-center justify-center">
+                <Volume2 className="h-5 w-5" strokeWidth={2} />
               </div>
               <div>
-                <div className="text-xs font-extrabold">
+                <div className="text-sm font-bold">
                   Counter Speaker: Connected
                 </div>
-                <div className="text-[11px] text-slate-400">
-                  Announces every delivery payout out loud
+                <div className="text-xs text-[#9AA2C0]">
+                  Announces delivery payouts out loud
                 </div>
               </div>
             </div>
             <button
               type="button"
               onClick={handleTestSpeaker}
-              className="rounded-full bg-[#FF5A1F] text-[#0F172A] px-3 py-1.5 text-[11px] font-extrabold shrink-0"
+              className="min-h-[44px] rounded-[12px] bg-[#F26522] text-[#12162A] px-3.5 text-xs font-bold shrink-0"
             >
               Test Sound
             </button>
           </div>
 
           {speakerTestMsg && (
-            <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <div className="rounded-[12px] bg-[#E7F6F5] dark:bg-[#12805C]/20 px-3.5 py-2.5 text-xs text-[#053334] dark:text-[#C9E9DC] flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#12805C]" strokeWidth={2} />
               <span>{speakerTestMsg}</span>
             </div>
           )}
 
-          {/* Simple Tabs: Today's Deliveries | My Riders */}
-          <div className="grid grid-cols-2 gap-2">
+          {/* Tabs */}
+          <div className="grid grid-cols-2 gap-1.5 rounded-[12px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 p-1">
             <button
               type="button"
               onClick={() => setTab("deliveries")}
-              className={`rounded-2xl py-2.5 text-xs font-extrabold transition ${
+              className={`min-h-[44px] rounded-[10px] text-xs font-bold transition ${
                 tab === "deliveries"
-                  ? "bg-[#FF5A1F] text-[#0F172A]"
-                  : "bg-[#F1F5F9] dark:bg-white/10 text-slate-600 dark:text-slate-300"
+                  ? "bg-white dark:bg-[#12162A] shadow-sm"
+                  : "text-[#5C6588] dark:text-[#9AA2C0]"
               }`}
             >
               Today&apos;s Deliveries ({waybills.length})
@@ -194,10 +187,10 @@ export default function LogisticsDashboardPage() {
             <button
               type="button"
               onClick={() => setTab("riders")}
-              className={`rounded-2xl py-2.5 text-xs font-extrabold transition ${
+              className={`min-h-[44px] rounded-[10px] text-xs font-bold transition ${
                 tab === "riders"
-                  ? "bg-[#FF5A1F] text-[#0F172A]"
-                  : "bg-[#F1F5F9] dark:bg-white/10 text-slate-600 dark:text-slate-300"
+                  ? "bg-white dark:bg-[#12162A] shadow-sm"
+                  : "text-[#5C6588] dark:text-[#9AA2C0]"
               }`}
             >
               My Riders ({riders.length})
@@ -206,13 +199,12 @@ export default function LogisticsDashboardPage() {
 
           {tab === "deliveries" ? (
             <div className="space-y-3">
-              {/* 4 Status Counters */}
               <div className="grid grid-cols-4 gap-1.5 text-center">
                 {(
                   [
-                    { id: "pending_pickup", label: "Pending", count: counts.pending },
-                    { id: "with_porter", label: "With Porter", count: counts.porter },
-                    { id: "in_transit", label: "In Transit", count: counts.transit },
+                    { id: "pending_pickup", label: "Waiting", count: counts.pending },
+                    { id: "with_porter", label: "Porter", count: counts.porter },
+                    { id: "in_transit", label: "Transit", count: counts.transit },
                     { id: "delivered", label: "Paid", count: counts.delivered },
                   ] as const
                 ).map((s) => (
@@ -222,14 +214,14 @@ export default function LogisticsDashboardPage() {
                     onClick={() =>
                       setStatusFilter(statusFilter === s.id ? "all" : s.id)
                     }
-                    className={`rounded-xl p-2 border transition ${
+                    className={`rounded-[12px] p-2.5 border transition ${
                       statusFilter === s.id
-                        ? "border-[#FF5A1F] bg-[#FF5A1F]/10"
-                        : "border-slate-200 dark:border-white/10 bg-[#F1F5F9] dark:bg-white/5"
+                        ? "border-[#F26522] bg-[#FEF1EC] dark:bg-[#F26522]/15"
+                        : "border-[#D5D9E8] dark:border-[#2C3354] bg-[#EEF0F6]/50 dark:bg-[#2C3354]/30"
                     }`}
                   >
-                    <div className="text-sm font-extrabold">{s.count}</div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="text-base font-bold">{s.count}</div>
+                    <div className="text-[11px] text-[#5C6588] dark:text-[#9AA2C0]">
                       {s.label}
                     </div>
                   </button>
@@ -241,29 +233,21 @@ export default function LogisticsDashboardPage() {
                   <Link
                     key={w.code}
                     href={`/track/${w.code}`}
-                    className="block rounded-2xl bg-[#F1F5F9] dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-[#FF5A1F] p-3.5 transition"
+                    className="block rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] hover:border-[#F26522] p-4 transition"
                   >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-extrabold flex items-center gap-1.5">
-                        <Truck className="h-3.5 w-3.5 text-[#FF5A1F]" />
-                        {w.code}
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-sm font-bold flex items-center gap-1.5">
+                        <Truck className="h-4 w-4 text-[#F26522]" strokeWidth={2} />
+                        Waybill #{w.code.replace("WB-", "")}
                       </span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                          w.status === "delivered"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-amber-100 text-amber-900"
-                        }`}
-                      >
-                        {STATUS_DISPLAY[w.status]}
-                      </span>
+                      <StatusPill status={w.status} />
                     </div>
-                    <div className="text-xs font-bold">
+                    <div className="text-xs font-semibold">
                       {w.pickupLocation} → {w.dropoffLocation}
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                      <span>Seller: {w.sellerName}</span>
-                      <span className="font-bold text-[#0F172A] dark:text-white">
+                    <div className="mt-1.5 flex items-center justify-between text-xs text-[#5C6588] dark:text-[#9AA2C0]">
+                      <span>{w.sellerName}</span>
+                      <span className="font-bold text-[#12162A] dark:text-white">
                         Fee {formatNgn(w.deliveryFeeNgn)}
                       </span>
                     </div>
@@ -273,14 +257,13 @@ export default function LogisticsDashboardPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {/* Closing-Hour Partner Jobs Toggle */}
-              <div className="rounded-2xl bg-[#F1F5F9] dark:bg-white/5 border border-slate-200 dark:border-white/10 p-3.5 space-y-3">
+              <div className="rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-xs font-extrabold">
+                    <div className="text-sm font-bold">
                       Accept extra closing-hour jobs from partner companies
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    <div className="text-xs text-[#5C6588] dark:text-[#9AA2C0] mt-0.5">
                       Keep 85% of the delivery fee when your riders are free.
                     </div>
                   </div>
@@ -292,7 +275,7 @@ export default function LogisticsDashboardPage() {
                       })
                     }
                     className={`relative h-7 w-12 rounded-full transition shrink-0 ${
-                      acceptExtraJobs ? "bg-[#FF5A1F]" : "bg-slate-400"
+                      acceptExtraJobs ? "bg-[#F26522]" : "bg-[#D5D9E8]"
                     }`}
                   >
                     <span
@@ -304,7 +287,7 @@ export default function LogisticsDashboardPage() {
                 </div>
 
                 {claimedMsg && (
-                  <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 p-2.5 text-xs text-emerald-800 dark:text-emerald-200">
+                  <div className="rounded-[12px] bg-[#E7F6F5] dark:bg-[#12805C]/20 p-2.5 text-xs text-[#053334] dark:text-[#C9E9DC]">
                     {claimedMsg}
                   </div>
                 )}
@@ -314,14 +297,14 @@ export default function LogisticsDashboardPage() {
                     {overflowJobs.map((job) => (
                       <div
                         key={job.id}
-                        className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 p-3 flex items-center justify-between gap-2"
+                        className="rounded-[12px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 p-3 flex items-center justify-between gap-2"
                       >
                         <div>
                           <div className="text-xs font-bold">
                             {job.originMarket} → {job.dropoffZone}
                           </div>
-                          <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
-                            Your share: {formatNgn(job.riderShareNgn)} •{" "}
+                          <div className="text-xs text-[#12805C] dark:text-[#6CC4C3] font-bold">
+                            Your share: {formatNgn(job.riderShareNgn)} ·{" "}
                             {job.expiresAtLabel}
                           </div>
                         </div>
@@ -329,15 +312,11 @@ export default function LogisticsDashboardPage() {
                           type="button"
                           onClick={() => {
                             const w = claimOverflowJob(job.id, company.name);
-                            if (w) {
-                              setClaimedMsg(
-                                `Added ${w.code} to Today's Deliveries.`
-                              );
-                            }
+                            if (w) setClaimedMsg(`Added #${w.code.replace("WB-", "")} to Deliveries.`);
                           }}
-                          className="rounded-full bg-[#FF5A1F] text-[#0F172A] px-3 py-1.5 text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0"
+                          className="min-h-[40px] rounded-[10px] bg-[#12162A] text-white px-3 text-xs font-bold inline-flex items-center gap-1 shrink-0"
                         >
-                          <Zap className="h-3 w-3" />
+                          <Zap className="h-3.5 w-3.5 text-[#F26522]" strokeWidth={2} />
                           Accept
                         </button>
                       </div>
@@ -346,18 +325,17 @@ export default function LogisticsDashboardPage() {
                 )}
               </div>
 
-              {/* Add Rider Form */}
               <form
                 onSubmit={handleAddRider}
-                className="rounded-2xl border border-slate-200 dark:border-white/10 bg-[#F1F5F9] dark:bg-white/5 p-3.5 space-y-2.5"
+                className="rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] p-4 space-y-2.5"
               >
-                <div className="text-xs font-extrabold">Add a New Rider</div>
+                <div className="text-sm font-bold">Add a New Rider</div>
                 <input
                   type="text"
                   value={newRiderName}
                   onChange={(e) => setNewRiderName(e.target.value)}
                   placeholder="Rider full name"
-                  className="w-full rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
+                  className="w-full min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -365,40 +343,39 @@ export default function LogisticsDashboardPage() {
                     value={newRiderPhone}
                     onChange={(e) => setNewRiderPhone(e.target.value)}
                     placeholder="Phone number"
-                    className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs"
+                    className="min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm"
                   />
                   <input
                     type="text"
                     value={newRiderPlate}
                     onChange={(e) => setNewRiderPlate(e.target.value)}
                     placeholder="Bike plate"
-                    className="rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs font-mono"
+                    className="min-h-[48px] rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354]/60 border border-[#D5D9E8] dark:border-[#434B6E] px-3 text-sm font-mono"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-[#0F172A] dark:bg-white text-white dark:text-[#0F172A] py-2.5 text-xs font-extrabold inline-flex items-center justify-center gap-1"
+                  className="w-full min-h-[48px] rounded-[12px] bg-[#12162A] dark:bg-white text-white dark:text-[#12162A] text-xs font-bold inline-flex items-center justify-center gap-1.5"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4" strokeWidth={2} />
                   Add Rider
                 </button>
               </form>
 
-              {/* My Riders List */}
               <div className="space-y-2">
                 {riders.map((r) => (
                   <div
                     key={r.id}
-                    className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 p-3 flex items-center justify-between gap-2"
+                    className="rounded-[16px] border border-[#D5D9E8] dark:border-[#2C3354] p-3.5 flex items-center justify-between gap-2"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <div className="h-9 w-9 rounded-xl bg-[#F1F5F9] dark:bg-white/10 flex items-center justify-center">
-                        <Bike className="h-4 w-4 text-[#FF5A1F]" />
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-[10px] bg-[#EEF0F6] dark:bg-[#2C3354] flex items-center justify-center">
+                        <Bike className="h-5 w-5 text-[#F26522]" strokeWidth={2} />
                       </div>
                       <div>
-                        <div className="text-xs font-extrabold">{r.name}</div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {r.bikePlate} • {r.phone}
+                        <div className="text-sm font-bold">{r.name}</div>
+                        <div className="text-xs text-[#5C6588] dark:text-[#9AA2C0]">
+                          {r.bikePlate} · {r.phone}
                         </div>
                       </div>
                     </div>
@@ -406,10 +383,10 @@ export default function LogisticsDashboardPage() {
                       <button
                         type="button"
                         onClick={() => toggleRiderOnline(r.id)}
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
                           r.online
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-slate-200 text-slate-600"
+                            ? "bg-[#12805C] text-white"
+                            : "bg-[#D5D9E8] text-[#434B6E]"
                         }`}
                       >
                         {r.online ? "Online" : "Off"}
@@ -417,10 +394,10 @@ export default function LogisticsDashboardPage() {
                       <button
                         type="button"
                         onClick={() => removeRider(r.id)}
-                        className="h-7 w-7 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-600 flex items-center justify-center"
+                        className="h-9 w-9 rounded-[10px] bg-[#C8232C]/10 text-[#C8232C] flex items-center justify-center"
                         aria-label={`Remove ${r.name}`}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" strokeWidth={2} />
                       </button>
                     </div>
                   </div>

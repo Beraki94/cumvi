@@ -28,7 +28,7 @@ export function RouteLoader() {
 
   return (
     <div className="fixed top-0 left-0 right-0 z-[90] h-0.5 bg-transparent pointer-events-none">
-      <div className="h-full w-2/3 bg-[#FF5A1F] animate-pulse shadow-[0_0_8px_#FF5A1F]" />
+      <div className="h-full w-2/3 bg-[#F26522] animate-pulse shadow-[0_0_8px_#F26522]" />
     </div>
   );
 }

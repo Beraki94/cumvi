@@ -128,7 +128,7 @@ export function MarketMerchantStorefront({ tenant }: { tenant: Tenant }) {
               <div
                 key={item.id}
                 className={`rounded-2xl overflow-hidden bg-[#F8FAFC] dark:bg-[#161F33] flex flex-col justify-between transition ${
-                  selected ? "ring-2 ring-[#FF5A1F]" : ""
+                  selected ? "ring-2 ring-[#F26522]" : ""
                 }`}
               >
                 <div className="relative bg-slate-100 dark:bg-white/5">
@@ -168,8 +168,8 @@ export function MarketMerchantStorefront({ tenant }: { tenant: Tenant }) {
                       onClick={() => toggleItem(item.id)}
                       className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
                         selected
-                          ? "bg-[#FF5A1F] text-[#0F172A]"
-                          : "bg-white dark:bg-white/10 text-[#0F172A] dark:text-white"
+                          ? "bg-[#F26522] text-[#12162A]"
+                          : "bg-white dark:bg-white/10 text-[#12162A] dark:text-white"
                       }`}
                     >
                       {selected ? "Added" : "Add"}
@@ -190,7 +190,7 @@ export function MarketMerchantStorefront({ tenant }: { tenant: Tenant }) {
       )}
 
       {/* Persistent Buyer Action Bar */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-t border-slate-200 dark:border-white/10 px-4 py-3 flex items-center gap-2.5">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 dark:bg-[#12162A]/95 backdrop-blur-md border-t border-[#D5D9E8] dark:border-[#2C3354] px-4 py-3 flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => setWhatsappSent(true)}
